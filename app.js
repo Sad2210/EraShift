@@ -2491,6 +2491,78 @@ function formatTimeAgo(dateStr) {
   return `${Math.floor(hrs / 24)}d ago`;
 }
 
+function parseRssXmlBrowser(xmlText, feed) {
+  try {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(xmlText, "text/xml");
+    const nodes = Array.from(doc.querySelectorAll("item")).slice(0, 6);
+    return nodes.map((node, idx) => {
+      const title = stripHtmlTags(node.querySelector("title")?.textContent || "");
+      const link = (node.querySelector("link")?.textContent || "#").trim();
+      const summary = stripHtmlTags(node.querySelector("description")?.textContent || "").slice(0, 175);
+      const pubDate = (node.querySelector("pubDate")?.textContent || "").trim();
+      return {
+        id: `${feed.id}-${idx}-${link.slice(-10)}`,
+        sourceId: feed.id,
+        sourceName: feed.name,
+        sourceColor: feed.color,
+        title,
+        summary,
+        link,
+        pubDate,
+        ts: Date.parse(pubDate) || 0
+      };
+    }).filter(it => it.title);
+  } catch (e) {
+    return [];
+  }
+}
+
+async function fetchSingleFeedWithFallback(feed) {
+  // Fallback A: rss2json
+  try {
+    const r1 = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`, { cache: "no-store" });
+    if (r1.ok) {
+      const d1 = await r1.json();
+      if (d1 && d1.status === "ok" && Array.isArray(d1.items) && d1.items.length > 0) {
+        return d1.items.slice(0, 6).map((item, idx) => ({
+          id: `${feed.id}-${idx}-${(item.guid || item.link || "").slice(-10)}`,
+          sourceId: feed.id,
+          sourceName: feed.name,
+          sourceColor: feed.color,
+          title: stripHtmlTags(item.title),
+          summary: stripHtmlTags(item.description).slice(0, 175),
+          link: item.link || "#",
+          pubDate: item.pubDate || "",
+          ts: Date.parse(item.pubDate) || 0
+        }));
+      }
+    }
+  } catch (e) {}
+
+  // Fallback B: AllOrigins raw XML + browser DOMParser
+  try {
+    const r2 = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(feed.url)}`, { cache: "no-store" });
+    if (r2.ok) {
+      const xml = await r2.text();
+      const parsed = parseRssXmlBrowser(xml, feed);
+      if (parsed.length > 0) return parsed;
+    }
+  } catch (e) {}
+
+  // Fallback C: CodeTabs proxy raw XML + browser DOMParser
+  try {
+    const r3 = await fetch(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(feed.url)}`, { cache: "no-store" });
+    if (r3.ok) {
+      const xml = await r3.text();
+      const parsed = parseRssXmlBrowser(xml, feed);
+      if (parsed.length > 0) return parsed;
+    }
+  } catch (e) {}
+
+  return [];
+}
+
 async function fetchLiveWorldNews(force = false) {
   if (state.liveNewsLoading) return;
   if (state.liveNewsLoadedOnce && !force) return;
@@ -2498,44 +2570,38 @@ async function fetchLiveWorldNews(force = false) {
   state.liveNewsError = false;
   if (state.page === "news") renderAll();
 
+  let merged = [];
+
+  // Layer 1: Same-origin Vercel Serverless Function (/api/news) — fastest & zero CORS issues
   try {
-    const requests = LIVE_NEWS_FEEDS.map(async (feed) => {
-      const api = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`;
-      const res = await fetch(api, { cache: "no-store" });
-      if (!res.ok) throw new Error("Feed error");
-      const data = await res.json();
-      if (!data || data.status !== "ok" || !Array.isArray(data.items)) return [];
-      return data.items.slice(0, 6).map((item, idx) => ({
-        id: `${feed.id}-${idx}-${(item.guid || item.link || "").slice(-10)}`,
-        sourceId: feed.id,
-        sourceName: feed.name,
-        sourceColor: feed.color,
-        title: stripHtmlTags(item.title),
-        summary: stripHtmlTags(item.description).slice(0, 175),
-        link: item.link || "#",
-        pubDate: item.pubDate || "",
-        ts: Date.parse(item.pubDate) || 0
-      }));
-    });
+    if (window.location && /^https?:/.test(window.location.protocol)) {
+      const apiRes = await fetch("/api/news", { cache: "no-store" });
+      if (apiRes.ok) {
+        const apiData = await apiRes.json();
+        if (apiData && Array.isArray(apiData.items) && apiData.items.length > 0) {
+          merged = apiData.items;
+        }
+      }
+    }
+  } catch (e) {}
 
-    const settled = await Promise.allSettled(requests);
-    const merged = [];
-    settled.forEach(r => {
-      if (r.status === "fulfilled" && Array.isArray(r.value)) merged.push(...r.value);
-    });
-    merged.sort((a, b) => b.ts - a.ts);
-
-    state.liveNewsItems = merged.slice(0, 24);
-    state.liveNewsError = merged.length === 0;
-    state.liveNewsLoadedOnce = true;
-    state.liveNewsUpdatedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  } catch (e) {
-    state.liveNewsError = true;
-    state.liveNewsLoadedOnce = true;
-  } finally {
-    state.liveNewsLoading = false;
-    if (state.page === "news") renderAll();
+  // Layer 2: Multi-proxy client-side RSS fallbacks (if /api/news unavailable)
+  if (merged.length === 0) {
+    try {
+      const settled = await Promise.allSettled(LIVE_NEWS_FEEDS.map(f => fetchSingleFeedWithFallback(f)));
+      settled.forEach(r => {
+        if (r.status === "fulfilled" && Array.isArray(r.value)) merged.push(...r.value);
+      });
+    } catch (e) {}
   }
+
+  merged.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  state.liveNewsItems = merged.slice(0, 24);
+  state.liveNewsError = merged.length === 0;
+  state.liveNewsLoadedOnce = true;
+  state.liveNewsUpdatedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  state.liveNewsLoading = false;
+  if (state.page === "news") renderAll();
 }
 
 function ensureLiveNewsTimer() {
