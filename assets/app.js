@@ -108,6 +108,16 @@ const UI = {
     referRedeemOk: "Referral code applied! +2,500 $ERA bonus added.",
     referRedeemErr: "Enter a valid Refer ID (ERA-XXXXXX) different from your own.",
     referBonusLabel: "Refer & Earn Bonus",
+    liveBadge: "LIVE FEED",
+    liveTitle: "Real-Time Global News Wire",
+    liveSub: "Auto-updates every 5 minutes from trusted international RSS feeds.",
+    liveRefreshBtn: "Refresh",
+    liveLoading: "Fetching latest world headlines...",
+    liveAllSources: "All Sources",
+    liveReadSource: "Read Full Story ↗",
+    liveUpdated: "Updated",
+    liveFallback: "Live feed temporarily unreachable — showing curated EraShift briefings below.",
+    liveCuratedHeading: "Curated In-Depth World Briefings (15 Articles)",
     psychCheckTitle: "60-Second Cognitive Bias Reflection",
     psychCheckQ: "When you read a surprising headline, what is your first instinct?",
     psychCheckOpts: [
@@ -220,6 +230,16 @@ const UI = {
     referRedeemOk: "रेफरल कोड लागू हो गया! +2,500 $ERA बोनस जुड़ा।",
     referRedeemErr: "अपने से अलग मान्य रेफर ID (ERA-XXXXXX) दर्ज करें।",
     referBonusLabel: "रेफर और अर्न बोनस",
+    liveBadge: "लाइव फ़ीड",
+    liveTitle: "रियल-टाइम विश्व समाचार वायर",
+    liveSub: "प्रमुख अंतरराष्ट्रीय RSS स्रोतों से हर 5 मिनट में अपने-आप अपडेट होता है।",
+    liveRefreshBtn: "रिफ़्रेश करें",
+    liveLoading: "ताज़ा विश्व समाचार लोड हो रहे हैं...",
+    liveAllSources: "सभी स्रोत",
+    liveReadSource: "पूरी ख़बर पढ़ें ↗",
+    liveUpdated: "अपडेटेड",
+    liveFallback: "लाइव फ़ीड अभी उपलब्ध नहीं है — नीचे चयनित EraShift रिपोर्ट देखें।",
+    liveCuratedHeading: "चयनित विश्व समाचार रिपोर्ट (15 लेख)",
     psychCheckTitle: "60-सेकंड संज्ञानात्मक पूर्वाग्रह परीक्षण",
     psychCheckQ: "जब आप कोई चौंकाने वाली खबर पढ़ते हैं, तो आपकी पहली प्रतिक्रिया क्या होती है?",
     psychCheckOpts: [
@@ -332,6 +352,16 @@ const UI = {
     referRedeemOk: "ریفرل کوڈ لاگو ہو گیا! +2,500 $ERA بونس شامل ہو گیا۔",
     referRedeemErr: "اپنے سے مختلف درست ریفر ID (ERA-XXXXXX) درج کریں۔",
     referBonusLabel: "ریفر اینڈ ارن بونس",
+    liveBadge: "لائیو فیڈ",
+    liveTitle: "ریئل ٹائم عالمی خبریں",
+    liveSub: "مستند بین الاقوامی RSS ذرائع سے ہر 5 منٹ میں خودکار اپ ڈیٹ۔",
+    liveRefreshBtn: "ریفریش کریں",
+    liveLoading: "تازہ عالمی خبریں لوڈ ہو رہی ہیں...",
+    liveAllSources: "تمام ذرائع",
+    liveReadSource: "مکمل خبر پڑھیں ↗",
+    liveUpdated: "اپ ڈیٹ",
+    liveFallback: "لائیو فیڈ فی الحال دستیاب نہیں — نیچے منتخب EraShift رپورٹس دیکھیں۔",
+    liveCuratedHeading: "منتخب عالمی خبریں اور تجزیے (15 مضامین)",
     psychCheckTitle: "60 سیکنڈ کا ذہنی تعصب جائزہ",
     psychCheckQ: "جب آپ کوئی حیران کن خبر پڑھتے ہیں تو آپ کا پہلا ردِعمل کیا ہوتا ہے؟",
     psychCheckOpts: [
@@ -1859,6 +1889,12 @@ const state = {
   })(),
   referCopied: false,
   referRedeemStatus: "",
+  liveNewsItems: [],
+  liveNewsLoading: false,
+  liveNewsError: false,
+  liveNewsSource: "ALL",
+  liveNewsUpdatedAt: null,
+  liveNewsLoadedOnce: false,
   cosmicMode: "galaxy"
 };
 
@@ -2428,6 +2464,153 @@ function renderSectionHeader(secId, extraRight = "") {
   `;
 }
 
+/* --- Live World News RSS Feed Engine (No API Key Needed) --- */
+const LIVE_NEWS_FEEDS = [
+  { id: "bbc", name: "BBC World", url: "https://feeds.bbci.co.uk/news/world/rss.xml", color: "text-rose-300 border-rose-400/35 bg-rose-500/15" },
+  { id: "aljazeera", name: "Al Jazeera", url: "https://www.aljazeera.com/xml/rss/all.xml", color: "text-amber-300 border-amber-400/35 bg-amber-500/15" },
+  { id: "un", name: "UN News", url: "https://news.un.org/feed/subscribe/en/news/all/rss.xml", color: "text-cyan-300 border-cyan-400/35 bg-cyan-500/15" },
+  { id: "guardian", name: "The Guardian", url: "https://www.theguardian.com/world/rss", color: "text-indigo-300 border-indigo-400/35 bg-indigo-500/15" }
+];
+let liveNewsTimerId = null;
+
+function stripHtmlTags(str) {
+  return String(str || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function escapeAttr(str) {
+  return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function formatTimeAgo(dateStr) {
+  const ts = Date.parse(dateStr);
+  if (!ts) return "";
+  const mins = Math.max(1, Math.floor((Date.now() - ts) / 60000));
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  return `${Math.floor(hrs / 24)}d ago`;
+}
+
+function parseRssXmlBrowser(xmlText, feed) {
+  try {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(xmlText, "text/xml");
+    const nodes = Array.from(doc.querySelectorAll("item")).slice(0, 6);
+    return nodes.map((node, idx) => {
+      const title = stripHtmlTags(node.querySelector("title")?.textContent || "");
+      const link = (node.querySelector("link")?.textContent || "#").trim();
+      const summary = stripHtmlTags(node.querySelector("description")?.textContent || "").slice(0, 175);
+      const pubDate = (node.querySelector("pubDate")?.textContent || "").trim();
+      return {
+        id: `${feed.id}-${idx}-${link.slice(-10)}`,
+        sourceId: feed.id,
+        sourceName: feed.name,
+        sourceColor: feed.color,
+        title,
+        summary,
+        link,
+        pubDate,
+        ts: Date.parse(pubDate) || 0
+      };
+    }).filter(it => it.title);
+  } catch (e) {
+    return [];
+  }
+}
+
+async function fetchSingleFeedWithFallback(feed) {
+  // Fallback A: rss2json
+  try {
+    const r1 = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`, { cache: "no-store" });
+    if (r1.ok) {
+      const d1 = await r1.json();
+      if (d1 && d1.status === "ok" && Array.isArray(d1.items) && d1.items.length > 0) {
+        return d1.items.slice(0, 6).map((item, idx) => ({
+          id: `${feed.id}-${idx}-${(item.guid || item.link || "").slice(-10)}`,
+          sourceId: feed.id,
+          sourceName: feed.name,
+          sourceColor: feed.color,
+          title: stripHtmlTags(item.title),
+          summary: stripHtmlTags(item.description).slice(0, 175),
+          link: item.link || "#",
+          pubDate: item.pubDate || "",
+          ts: Date.parse(item.pubDate) || 0
+        }));
+      }
+    }
+  } catch (e) {}
+
+  // Fallback B: AllOrigins raw XML + browser DOMParser
+  try {
+    const r2 = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(feed.url)}`, { cache: "no-store" });
+    if (r2.ok) {
+      const xml = await r2.text();
+      const parsed = parseRssXmlBrowser(xml, feed);
+      if (parsed.length > 0) return parsed;
+    }
+  } catch (e) {}
+
+  // Fallback C: CodeTabs proxy raw XML + browser DOMParser
+  try {
+    const r3 = await fetch(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(feed.url)}`, { cache: "no-store" });
+    if (r3.ok) {
+      const xml = await r3.text();
+      const parsed = parseRssXmlBrowser(xml, feed);
+      if (parsed.length > 0) return parsed;
+    }
+  } catch (e) {}
+
+  return [];
+}
+
+async function fetchLiveWorldNews(force = false) {
+  if (state.liveNewsLoading) return;
+  if (state.liveNewsLoadedOnce && !force) return;
+  state.liveNewsLoading = true;
+  state.liveNewsError = false;
+  if (state.page === "news") renderAll();
+
+  let merged = [];
+
+  // Layer 1: Same-origin Vercel Serverless Function (/api/news) — fastest & zero CORS issues
+  try {
+    if (window.location && /^https?:/.test(window.location.protocol)) {
+      const apiRes = await fetch("/api/news", { cache: "no-store" });
+      if (apiRes.ok) {
+        const apiData = await apiRes.json();
+        if (apiData && Array.isArray(apiData.items) && apiData.items.length > 0) {
+          merged = apiData.items;
+        }
+      }
+    }
+  } catch (e) {}
+
+  // Layer 2: Multi-proxy client-side RSS fallbacks (if /api/news unavailable)
+  if (merged.length === 0) {
+    try {
+      const settled = await Promise.allSettled(LIVE_NEWS_FEEDS.map(f => fetchSingleFeedWithFallback(f)));
+      settled.forEach(r => {
+        if (r.status === "fulfilled" && Array.isArray(r.value)) merged.push(...r.value);
+      });
+    } catch (e) {}
+  }
+
+  merged.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  state.liveNewsItems = merged.slice(0, 24);
+  state.liveNewsError = merged.length === 0;
+  state.liveNewsLoadedOnce = true;
+  state.liveNewsUpdatedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  state.liveNewsLoading = false;
+  if (state.page === "news") renderAll();
+}
+
+function ensureLiveNewsTimer() {
+  if (liveNewsTimerId) return;
+  liveNewsTimerId = setInterval(() => {
+    if (state.page === "news") fetchLiveWorldNews(true);
+  }, 5 * 60 * 1000);
+}
+
 function renderArticleSection(secId) {
   const t = UI[state.lang];
   const fullList = ARTICLES[secId] || [];
@@ -2589,7 +2772,64 @@ function renderArticleSection(secId) {
     `;
   }
 
-  let extraBottom = "";
+  if (secId === "news") {
+    const visibleLive = state.liveNewsSource === "ALL"
+      ? state.liveNewsItems
+      : state.liveNewsItems.filter(it => it.sourceId === state.liveNewsSource);
+    extraTop = `
+      <div class="glass-card rounded-3xl p-5 sm:p-6 mb-8 border-rose-400/35 bg-gradient-to-br from-slate-950/90 via-indigo-950/45 to-rose-950/25 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wider bg-rose-500/20 text-rose-300 border border-rose-400/40">
+              <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+              ${t.liveBadge}
+            </span>
+            <h3 class="font-display text-lg sm:text-xl font-bold text-white urdu-tight">${t.liveTitle}</h3>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            ${state.liveNewsUpdatedAt ? `<span class="text-slate-400">${t.liveUpdated}: ${state.liveNewsUpdatedAt}</span>` : ""}
+            <button id="live-news-refresh-btn" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-rose-500/25 border border-white/15 hover:border-rose-400/40 text-xs font-bold text-white transition-all">
+              ↻ ${t.liveRefreshBtn}
+            </button>
+          </div>
+        </div>
+        <p class="text-xs text-slate-300">${t.liveSub}</p>
+
+        <!-- Source Filter Pills -->
+        <div class="flex flex-wrap gap-1.5">
+          <button data-live-src="ALL" class="px-3 py-1 rounded-lg text-xs font-bold transition-all ${state.liveNewsSource === 'ALL' ? 'bg-rose-500 text-white' : 'bg-slate-900/80 text-slate-300 hover:bg-slate-800 border border-white/10'}">${t.liveAllSources}</button>
+          ${LIVE_NEWS_FEEDS.map(f => `
+            <button data-live-src="${f.id}" class="px-3 py-1 rounded-lg text-xs font-semibold transition-all ${state.liveNewsSource === f.id ? 'bg-violet-600 text-white' : 'bg-slate-900/80 text-slate-300 hover:bg-slate-800 border border-white/10'}">${f.name}</button>
+          `).join("")}
+        </div>
+
+        ${state.liveNewsLoading ? `
+          <div class="py-8 text-center text-sm text-slate-300 animate-pulse">🛰️ ${t.liveLoading}</div>
+        ` : state.liveNewsError || visibleLive.length === 0 ? `
+          <div class="p-4 rounded-2xl bg-slate-950/70 border border-amber-400/25 text-xs sm:text-sm text-amber-200">${t.liveFallback}</div>
+        ` : `
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 max-h-[540px] overflow-y-auto pe-1">
+            ${visibleLive.slice(0, 12).map(item => `
+              <a href="${escapeAttr(item.link)}" target="_blank" rel="noopener noreferrer" class="rounded-2xl bg-slate-950/80 hover:bg-slate-900/95 border border-white/10 hover:border-rose-400/40 p-4 flex flex-col justify-between gap-2.5 transition-all group">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-2 text-[11px]">
+                    <span class="px-2 py-0.5 rounded-full border font-bold ${item.sourceColor}">${item.sourceName}</span>
+                    <span class="text-slate-400">${formatTimeAgo(item.pubDate)}</span>
+                  </div>
+                  <h4 class="font-display text-sm font-bold text-white group-hover:text-amber-200 leading-snug line-clamp-2" dir="ltr">${escapeAttr(item.title)}</h4>
+                  ${item.summary ? `<p class="text-xs text-slate-400 line-clamp-2 leading-relaxed" dir="ltr">${escapeAttr(item.summary)}</p>` : ""}
+                </div>
+                <span class="text-[11px] font-bold text-rose-300 group-hover:text-rose-200">${t.liveReadSource}</span>
+              </a>
+            `).join("")}
+          </div>
+        `}
+      </div>
+      <h3 class="font-display text-lg sm:text-xl font-bold text-amber-200 mb-4 urdu-tight">${t.liveCuratedHeading}</h3>
+    `;
+  }
+
+    let extraBottom = "";
   if (secId === "psychology") {
     const selectedOpt = state.psychChoice !== null ? t.psychCheckOpts[state.psychChoice] : null;
     extraBottom = `
@@ -3830,6 +4070,27 @@ function bindPageEvents() {
       state.triviaSelected = null;
       state.triviaFinished = false;
       renderAll();
+    });
+  }
+
+  // Live World News Feed bindings & auto-fetch
+  if (state.page === "news") {
+    ensureLiveNewsTimer();
+    if (!state.liveNewsLoadedOnce && !state.liveNewsLoading) {
+      fetchLiveWorldNews(false);
+    }
+    const refreshLiveBtn = document.getElementById("live-news-refresh-btn");
+    if (refreshLiveBtn) {
+      refreshLiveBtn.addEventListener("click", () => {
+        trackEvent("live_news_refresh", { source: state.liveNewsSource });
+        fetchLiveWorldNews(true);
+      });
+    }
+    document.querySelectorAll("[data-live-src]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.liveNewsSource = btn.dataset.liveSrc;
+        renderAll();
+      });
     });
   }
 
