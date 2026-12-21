@@ -1895,6 +1895,24 @@ const state = {
   liveNewsSource: "ALL",
   liveNewsUpdatedAt: null,
   liveNewsLoadedOnce: false,
+  liveCryptoItems: [],
+  liveCryptoLoading: false,
+  liveCryptoError: false,
+  liveCryptoUpdatedAt: null,
+  liveCryptoLoadedOnce: false,
+  liveCricketScores: [],
+  liveCricketItems: [],
+  liveCricketLoading: false,
+  liveCricketError: false,
+  liveCricketSource: "ALL",
+  liveCricketUpdatedAt: null,
+  liveCricketLoadedOnce: false,
+  liveAiItems: [],
+  liveAiLoading: false,
+  liveAiError: false,
+  liveAiSource: "ALL",
+  liveAiUpdatedAt: null,
+  liveAiLoadedOnce: false,
   cosmicMode: "galaxy"
 };
 
@@ -2611,6 +2629,181 @@ function ensureLiveNewsTimer() {
   }, 5 * 60 * 1000);
 }
 
+/* --- Live Crypto (+ $PI), Live Cricket & Live AI Engines --- */
+const LIVE_CRYPTO_COINS = [
+  { id: "bitcoin", symbol: "BTC", name: "Bitcoin", icon: "₿" },
+  { id: "ethereum", symbol: "ETH", name: "Ethereum", icon: "Ξ" },
+  { id: "solana", symbol: "SOL", name: "Solana", icon: "◎" },
+  { id: "binancecoin", symbol: "BNB", name: "BNB", icon: "◆" },
+  { id: "ripple", symbol: "XRP", name: "XRP", icon: "✕" },
+  { id: "dogecoin", symbol: "DOGE", name: "Dogecoin", icon: "Ð" },
+  { id: "cardano", symbol: "ADA", name: "Cardano", icon: "₳" },
+  { id: "pi-network", symbol: "PI", name: "Pi Network", icon: "π" }
+];
+const LIVE_CRICKET_FEEDS = [
+  { id: "cricinfo", name: "ESPNcricinfo", url: "https://www.espncricinfo.com/rss/content/story/feeds/0.xml", color: "text-emerald-300 border-emerald-400/35 bg-emerald-500/15" },
+  { id: "bbcsport", name: "BBC Cricket", url: "https://feeds.bbci.co.uk/sport/cricket/rss.xml", color: "text-amber-300 border-amber-400/35 bg-amber-500/15" }
+];
+const LIVE_AI_FEEDS = [
+  { id: "techcrunch", name: "TechCrunch AI", url: "https://techcrunch.com/category/artificial-intelligence/feed/", color: "text-cyan-300 border-cyan-400/35 bg-cyan-500/15" },
+  { id: "verge", name: "The Verge AI", url: "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", color: "text-violet-300 border-violet-400/35 bg-violet-500/15" },
+  { id: "mittr", name: "MIT Tech Review", url: "https://www.technologyreview.com/topic/artificial-intelligence/feed", color: "text-amber-300 border-amber-400/35 bg-amber-500/15" },
+  { id: "openai", name: "OpenAI News", url: "https://openai.com/news/rss.xml", color: "text-emerald-300 border-emerald-400/35 bg-emerald-500/15" }
+];
+let liveCryptoTimerId = null;
+let liveCricketTimerId = null;
+let liveAiTimerId = null;
+
+function formatUsdPrice(val) {
+  if (typeof val !== "number" || !isFinite(val)) return "—";
+  if (val >= 1000) return "$" + val.toLocaleString(undefined, { maximumFractionDigits: 0 });
+  if (val >= 1) return "$" + val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return "$" + val.toFixed(4);
+}
+
+function formatInrPrice(val) {
+  if (typeof val !== "number" || !isFinite(val)) return "";
+  if (val >= 1000) return "₹" + val.toLocaleString("en-IN", { maximumFractionDigits: 0 });
+  return "₹" + val.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+async function fetchLiveCrypto(force = false) {
+  if (state.liveCryptoLoading) return;
+  if (state.liveCryptoLoadedOnce && !force) return;
+  state.liveCryptoLoading = true;
+  state.liveCryptoError = false;
+  if (state.page === "crypto") renderAll();
+
+  let assets = [];
+  // Layer 1: Vercel /api/crypto
+  try {
+    if (window.location && /^https?:/.test(window.location.protocol)) {
+      const r = await fetch("/api/crypto", { cache: "no-store" });
+      if (r.ok) {
+        const d = await r.json();
+        if (d && Array.isArray(d.assets) && d.assets.length > 0) assets = d.assets;
+      }
+    }
+  } catch (e) {}
+
+  // Layer 2: Direct CoinGecko public API fallback (no key needed)
+  if (assets.length === 0) {
+    try {
+      const ids = LIVE_CRYPTO_COINS.map(c => c.id).join(",");
+      const r = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd,inr&include_24hr_change=true`, { cache: "no-store" });
+      if (r.ok) {
+        const data = await r.json();
+        assets = LIVE_CRYPTO_COINS.map(c => {
+          const row = data[c.id];
+          if (!row || typeof row.usd !== "number") return null;
+          return {
+            id: c.id, symbol: c.symbol, name: c.name, icon: c.icon,
+            usd: row.usd,
+            inr: typeof row.inr === "number" ? row.inr : null,
+            change24h: typeof row.usd_24h_change === "number" ? row.usd_24h_change : 0
+          };
+        }).filter(Boolean);
+      }
+    } catch (e) {}
+  }
+
+  state.liveCryptoItems = assets;
+  state.liveCryptoError = assets.length === 0;
+  state.liveCryptoLoadedOnce = true;
+  state.liveCryptoUpdatedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  state.liveCryptoLoading = false;
+  if (state.page === "crypto") renderAll();
+}
+
+async function fetchLiveCricket(force = false) {
+  if (state.liveCricketLoading) return;
+  if (state.liveCricketLoadedOnce && !force) return;
+  state.liveCricketLoading = true;
+  state.liveCricketError = false;
+  if (state.page === "cricket") renderAll();
+
+  let scores = [];
+  let items = [];
+  // Layer 1: Vercel /api/cricket
+  try {
+    if (window.location && /^https?:/.test(window.location.protocol)) {
+      const r = await fetch("/api/cricket", { cache: "no-store" });
+      if (r.ok) {
+        const d = await r.json();
+        if (d) {
+          if (Array.isArray(d.scores)) scores = d.scores;
+          if (Array.isArray(d.items)) items = d.items;
+        }
+      }
+    }
+  } catch (e) {}
+
+  // Layer 2: Multi-proxy client fallback
+  if (items.length === 0) {
+    try {
+      const settled = await Promise.allSettled(LIVE_CRICKET_FEEDS.map(f => fetchSingleFeedWithFallback(f)));
+      settled.forEach(s => { if (s.status === "fulfilled" && Array.isArray(s.value)) items.push(...s.value); });
+      items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    } catch (e) {}
+  }
+
+  state.liveCricketScores = scores.slice(0, 10);
+  state.liveCricketItems = items.slice(0, 16);
+  state.liveCricketError = scores.length === 0 && items.length === 0;
+  state.liveCricketLoadedOnce = true;
+  state.liveCricketUpdatedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  state.liveCricketLoading = false;
+  if (state.page === "cricket") renderAll();
+}
+
+async function fetchLiveAi(force = false) {
+  if (state.liveAiLoading) return;
+  if (state.liveAiLoadedOnce && !force) return;
+  state.liveAiLoading = true;
+  state.liveAiError = false;
+  if (state.page === "ai") renderAll();
+
+  let items = [];
+  // Layer 1: Vercel /api/ai
+  try {
+    if (window.location && /^https?:/.test(window.location.protocol)) {
+      const r = await fetch("/api/ai", { cache: "no-store" });
+      if (r.ok) {
+        const d = await r.json();
+        if (d && Array.isArray(d.items) && d.items.length > 0) items = d.items;
+      }
+    }
+  } catch (e) {}
+
+  // Layer 2: Multi-proxy client fallback
+  if (items.length === 0) {
+    try {
+      const settled = await Promise.allSettled(LIVE_AI_FEEDS.map(f => fetchSingleFeedWithFallback(f)));
+      settled.forEach(s => { if (s.status === "fulfilled" && Array.isArray(s.value)) items.push(...s.value); });
+      items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    } catch (e) {}
+  }
+
+  state.liveAiItems = items.slice(0, 24);
+  state.liveAiError = items.length === 0;
+  state.liveAiLoadedOnce = true;
+  state.liveAiUpdatedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  state.liveAiLoading = false;
+  if (state.page === "ai") renderAll();
+}
+
+function ensureLiveTimers(kind) {
+  if (kind === "crypto" && !liveCryptoTimerId) {
+    liveCryptoTimerId = setInterval(() => { if (state.page === "crypto") fetchLiveCrypto(true); }, 60 * 1000);
+  }
+  if (kind === "cricket" && !liveCricketTimerId) {
+    liveCricketTimerId = setInterval(() => { if (state.page === "cricket") fetchLiveCricket(true); }, 2 * 60 * 1000);
+  }
+  if (kind === "ai" && !liveAiTimerId) {
+    liveAiTimerId = setInterval(() => { if (state.page === "ai") fetchLiveAi(true); }, 5 * 60 * 1000);
+  }
+}
+
 function renderArticleSection(secId) {
   const t = UI[state.lang];
   const fullList = ARTICLES[secId] || [];
@@ -2626,33 +2819,51 @@ function renderArticleSection(secId) {
   let extraTop = "";
   if (secId === "crypto") {
     extraTop = `
-      <div class="glass-card rounded-2xl p-4 sm:p-5 mb-7 border-amber-400/25">
-        <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
-          <span class="text-xs font-semibold uppercase tracking-wider text-amber-300">${t.marketNote}</span>
-          <span class="text-xs text-slate-400">BTC / ETH / Global Cap</span>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="rounded-xl bg-slate-950/70 p-3 border border-white/5">
-            <div class="text-xs text-slate-400">Bitcoin (BTC)</div>
-            <div class="font-display text-lg font-bold text-white mt-0.5">$46,360</div>
-            <div class="text-xs text-rose-400">-20% (Dec)</div>
+      <div class="glass-card rounded-3xl p-4 sm:p-6 mb-7 border-amber-400/35 bg-gradient-to-br from-slate-950/90 via-indigo-950/40 to-amber-950/20 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              LIVE MARKET
+            </span>
+            <h3 class="font-display text-base sm:text-lg font-bold text-white">Top Crypto Assets + Pi Network ($PI)</h3>
           </div>
-          <div class="rounded-xl bg-slate-950/70 p-3 border border-white/5">
-            <div class="text-xs text-slate-400">Ethereum (ETH)</div>
-            <div class="font-display text-lg font-bold text-white mt-0.5">$1,543</div>
-            <div class="text-xs text-amber-300">Low: $1,250</div>
-          </div>
-          <div class="rounded-xl bg-slate-950/70 p-3 border border-white/5">
-            <div class="text-xs text-slate-400">BTC / ETH Ratio</div>
-            <div class="font-display text-lg font-bold text-cyan-300 mt-0.5">30.03 ETH</div>
-            <div class="text-xs text-slate-400">Dec 20, 2026</div>
-          </div>
-          <div class="rounded-xl bg-slate-950/70 p-3 border border-white/5">
-            <div class="text-xs text-slate-400">Global Market Cap</div>
-            <div class="font-display text-lg font-bold text-violet-300 mt-0.5">&lt; $2.0T</div>
-            <div class="text-xs text-slate-400">Defensive Positioning</div>
+          <div class="flex items-center gap-2 text-xs">
+            ${state.liveCryptoUpdatedAt ? `<span class="text-slate-400">${t.liveUpdated}: ${state.liveCryptoUpdatedAt}</span>` : ""}
+            <button id="live-crypto-refresh-btn" class="px-3 py-1 rounded-xl bg-white/10 hover:bg-amber-500/25 border border-white/15 text-xs font-bold text-white transition-all">↻ ${t.liveRefreshBtn}</button>
           </div>
         </div>
+        ${state.liveCryptoLoading ? `
+          <div class="py-6 text-center text-sm text-slate-300 animate-pulse">📡 Loading live USD &amp; INR prices...</div>
+        ` : state.liveCryptoError || state.liveCryptoItems.length === 0 ? `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="rounded-xl bg-slate-950/70 p-3 border border-white/5"><div class="text-xs text-slate-400">Bitcoin (BTC)</div><div class="font-display text-lg font-bold text-white mt-0.5">$46,360</div><div class="text-xs text-amber-300">Snapshot</div></div>
+            <div class="rounded-xl bg-slate-950/70 p-3 border border-white/5"><div class="text-xs text-slate-400">Ethereum (ETH)</div><div class="font-display text-lg font-bold text-white mt-0.5">$1,543</div><div class="text-xs text-amber-300">Snapshot</div></div>
+            <div class="rounded-xl bg-slate-950/70 p-3 border border-white/5"><div class="text-xs text-slate-400">Solana (SOL)</div><div class="font-display text-lg font-bold text-cyan-300 mt-0.5">—</div><div class="text-xs text-slate-400">Click Refresh</div></div>
+            <div class="rounded-xl bg-slate-950/70 p-3 border border-amber-400/25"><div class="text-xs text-amber-300">Pi Network (π)</div><div class="font-display text-lg font-bold text-white mt-0.5">$PI</div><div class="text-xs text-slate-400">Click Refresh</div></div>
+          </div>
+        ` : `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" dir="ltr">
+            ${state.liveCryptoItems.map(c => {
+              const up = c.change24h >= 0;
+              const isPi = c.symbol === "PI";
+              return `
+                <div class="rounded-2xl bg-slate-950/80 p-3.5 border ${isPi ? 'border-amber-400/50 bg-gradient-to-br from-amber-950/40 to-slate-950/85' : 'border-white/10'} space-y-1">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-xs font-bold ${isPi ? 'text-amber-300' : 'text-slate-200'}">${c.icon} ${c.name}</span>
+                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/5 text-slate-400">${c.symbol}</span>
+                  </div>
+                  <div class="font-display text-lg font-extrabold text-white">${formatUsdPrice(c.usd)}</div>
+                  <div class="flex items-center justify-between gap-1 text-[11px]">
+                    <span class="text-slate-400">${formatInrPrice(c.inr)}</span>
+                    <span class="font-bold ${up ? 'text-emerald-400' : 'text-rose-400'}">${up ? '▲' : '▼'} ${Math.abs(c.change24h).toFixed(2)}%</span>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `}
+        <div class="text-[11px] text-slate-400">Live prices auto-refresh every 60s (USD &amp; INR) • Informational only, not financial advice.</div>
       </div>
 
       <!-- EVM Wallet $ERA Airdrop Checker -->
@@ -2772,7 +2983,124 @@ function renderArticleSection(secId) {
     `;
   }
 
-  if (secId === "news") {
+  if (secId === "cricket") {
+    const visibleCricket = state.liveCricketSource === "ALL"
+      ? state.liveCricketItems
+      : state.liveCricketItems.filter(it => it.sourceId === state.liveCricketSource);
+    extraTop = `
+      <div class="glass-card rounded-3xl p-5 sm:p-6 mb-8 border-emerald-400/35 bg-gradient-to-br from-slate-950/90 via-emerald-950/30 to-slate-950/85 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              LIVE CRICKET
+            </span>
+            <h3 class="font-display text-lg sm:text-xl font-bold text-white">Live Scores &amp; Cricket Headlines</h3>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            ${state.liveCricketUpdatedAt ? `<span class="text-slate-400">${t.liveUpdated}: ${state.liveCricketUpdatedAt}</span>` : ""}
+            <button id="live-cricket-refresh-btn" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-emerald-500/25 border border-white/15 text-xs font-bold text-white transition-all">↻ ${t.liveRefreshBtn}</button>
+          </div>
+        </div>
+
+        ${state.liveCricketScores.length > 0 ? `
+          <div class="space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">🏏 Live &amp; Recent Match Scores</div>
+            <div class="flex gap-2.5 overflow-x-auto pb-2" dir="ltr">
+              ${state.liveCricketScores.map(sc => `
+                <a href="${escapeAttr(sc.link)}" target="_blank" rel="noopener noreferrer" class="shrink-0 max-w-[280px] rounded-xl bg-slate-950/90 border border-emerald-400/30 hover:border-emerald-400 px-3.5 py-2.5 text-xs font-semibold text-emerald-100 transition-all">
+                  ${escapeAttr(sc.title)}
+                </a>
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
+
+        <div class="flex flex-wrap gap-1.5">
+          <button data-cricket-src="ALL" class="px-3 py-1 rounded-lg text-xs font-bold transition-all ${state.liveCricketSource === 'ALL' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-900/80 text-slate-300 border border-white/10'}">${t.liveAllSources}</button>
+          ${LIVE_CRICKET_FEEDS.map(f => `
+            <button data-cricket-src="${f.id}" class="px-3 py-1 rounded-lg text-xs font-semibold transition-all ${state.liveCricketSource === f.id ? 'bg-violet-600 text-white' : 'bg-slate-900/80 text-slate-300 border border-white/10'}">${f.name}</button>
+          `).join("")}
+        </div>
+
+        ${state.liveCricketLoading ? `
+          <div class="py-6 text-center text-sm text-slate-300 animate-pulse">🏏 Fetching live cricket scores &amp; headlines...</div>
+        ` : state.liveCricketError || visibleCricket.length === 0 ? `
+          <div class="p-4 rounded-2xl bg-slate-950/70 border border-amber-400/25 text-xs text-amber-200">Live cricket feed temporarily unreachable — showing curated EraShift cricket articles below.</div>
+        ` : `
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 max-h-[480px] overflow-y-auto pe-1">
+            ${visibleCricket.slice(0, 12).map(item => `
+              <a href="${escapeAttr(item.link)}" target="_blank" rel="noopener noreferrer" class="rounded-2xl bg-slate-950/80 hover:bg-slate-900/95 border border-white/10 hover:border-emerald-400/40 p-4 flex flex-col justify-between gap-2.5 transition-all group">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-2 text-[11px]">
+                    <span class="px-2 py-0.5 rounded-full border font-bold ${item.sourceColor}">${item.sourceName}</span>
+                    <span class="text-slate-400">${formatTimeAgo(item.pubDate)}</span>
+                  </div>
+                  <h4 class="font-display text-sm font-bold text-white group-hover:text-emerald-200 leading-snug line-clamp-2" dir="ltr">${escapeAttr(item.title)}</h4>
+                  ${item.summary ? `<p class="text-xs text-slate-400 line-clamp-2 leading-relaxed" dir="ltr">${escapeAttr(item.summary)}</p>` : ""}
+                </div>
+                <span class="text-[11px] font-bold text-emerald-300">${t.liveReadSource}</span>
+              </a>
+            `).join("")}
+          </div>
+        `}
+      </div>
+    `;
+  }
+
+  if (secId === "ai") {
+    const visibleAi = state.liveAiSource === "ALL"
+      ? state.liveAiItems
+      : state.liveAiItems.filter(it => it.sourceId === state.liveAiSource);
+    extraTop = `
+      <div class="glass-card rounded-3xl p-5 sm:p-6 mb-8 border-cyan-400/35 bg-gradient-to-br from-slate-950/90 via-cyan-950/30 to-violet-950/30 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wider bg-cyan-500/20 text-cyan-200 border border-cyan-400/40">
+              <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+              LIVE AI WIRE
+            </span>
+            <h3 class="font-display text-lg sm:text-xl font-bold text-white">Real-Time AI &amp; Future Tech Feed</h3>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            ${state.liveAiUpdatedAt ? `<span class="text-slate-400">${t.liveUpdated}: ${state.liveAiUpdatedAt}</span>` : ""}
+            <button id="live-ai-refresh-btn" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-cyan-500/25 border border-white/15 text-xs font-bold text-white transition-all">↻ ${t.liveRefreshBtn}</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5">
+          <button data-ai-src="ALL" class="px-3 py-1 rounded-lg text-xs font-bold transition-all ${state.liveAiSource === 'ALL' ? 'bg-cyan-500 text-slate-950' : 'bg-slate-900/80 text-slate-300 border border-white/10'}">${t.liveAllSources}</button>
+          ${LIVE_AI_FEEDS.map(f => `
+            <button data-ai-src="${f.id}" class="px-3 py-1 rounded-lg text-xs font-semibold transition-all ${state.liveAiSource === f.id ? 'bg-violet-600 text-white' : 'bg-slate-900/80 text-slate-300 border border-white/10'}">${f.name}</button>
+          `).join("")}
+        </div>
+
+        ${state.liveAiLoading ? `
+          <div class="py-6 text-center text-sm text-slate-300 animate-pulse">🤖 Fetching latest AI breakthroughs...</div>
+        ` : state.liveAiError || visibleAi.length === 0 ? `
+          <div class="p-4 rounded-2xl bg-slate-950/70 border border-amber-400/25 text-xs text-amber-200">Live AI feed temporarily unreachable — showing curated EraShift AI articles below.</div>
+        ` : `
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 max-h-[500px] overflow-y-auto pe-1">
+            ${visibleAi.slice(0, 12).map(item => `
+              <a href="${escapeAttr(item.link)}" target="_blank" rel="noopener noreferrer" class="rounded-2xl bg-slate-950/80 hover:bg-slate-900/95 border border-white/10 hover:border-cyan-400/40 p-4 flex flex-col justify-between gap-2.5 transition-all group">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-2 text-[11px]">
+                    <span class="px-2 py-0.5 rounded-full border font-bold ${item.sourceColor}">${item.sourceName}</span>
+                    <span class="text-slate-400">${formatTimeAgo(item.pubDate)}</span>
+                  </div>
+                  <h4 class="font-display text-sm font-bold text-white group-hover:text-cyan-200 leading-snug line-clamp-2" dir="ltr">${escapeAttr(item.title)}</h4>
+                  ${item.summary ? `<p class="text-xs text-slate-400 line-clamp-2 leading-relaxed" dir="ltr">${escapeAttr(item.summary)}</p>` : ""}
+                </div>
+                <span class="text-[11px] font-bold text-cyan-300">${t.liveReadSource}</span>
+              </a>
+            `).join("")}
+          </div>
+        `}
+      </div>
+    `;
+  }
+
+    if (secId === "news") {
     const visibleLive = state.liveNewsSource === "ALL"
       ? state.liveNewsItems
       : state.liveNewsItems.filter(it => it.sourceId === state.liveNewsSource);
@@ -4091,6 +4419,34 @@ function bindPageEvents() {
         state.liveNewsSource = btn.dataset.liveSrc;
         renderAll();
       });
+    });
+  }
+
+  // Live Crypto (+ $PI) bindings & auto-fetch
+  if (state.page === "crypto") {
+    ensureLiveTimers("crypto");
+    if (!state.liveCryptoLoadedOnce && !state.liveCryptoLoading) fetchLiveCrypto(false);
+    const rcBtn = document.getElementById("live-crypto-refresh-btn");
+    if (rcBtn) rcBtn.addEventListener("click", () => fetchLiveCrypto(true));
+  }
+  // Live Cricket bindings & auto-fetch
+  if (state.page === "cricket") {
+    ensureLiveTimers("cricket");
+    if (!state.liveCricketLoadedOnce && !state.liveCricketLoading) fetchLiveCricket(false);
+    const rkBtn = document.getElementById("live-cricket-refresh-btn");
+    if (rkBtn) rkBtn.addEventListener("click", () => fetchLiveCricket(true));
+    document.querySelectorAll("[data-cricket-src]").forEach(btn => {
+      btn.addEventListener("click", () => { state.liveCricketSource = btn.dataset.cricketSrc; renderAll(); });
+    });
+  }
+  // Live AI bindings & auto-fetch
+  if (state.page === "ai") {
+    ensureLiveTimers("ai");
+    if (!state.liveAiLoadedOnce && !state.liveAiLoading) fetchLiveAi(false);
+    const raBtn = document.getElementById("live-ai-refresh-btn");
+    if (raBtn) raBtn.addEventListener("click", () => fetchLiveAi(true));
+    document.querySelectorAll("[data-ai-src]").forEach(btn => {
+      btn.addEventListener("click", () => { state.liveAiSource = btn.dataset.aiSrc; renderAll(); });
     });
   }
 
