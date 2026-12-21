@@ -1,0 +1,141 @@
+:root {
+      --bg-deep: #04050d;
+      --glass-bg: rgba(11, 15, 34, 0.72);
+      --glass-border: rgba(148, 163, 255, 0.16);
+      --accent-gold: #f59e0b;
+      --accent-violet: #8b5cf6;
+      --accent-cyan: #22d3ee;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-deep);
+      color: #e2e8f0;
+      font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-display {
+      font-family: 'Space Grotesk', 'Inter', 'Noto Sans Devanagari', sans-serif;
+    }
+
+    html[lang="hi"] body {
+      font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+    }
+
+    html[lang="ur"] body {
+      font-family: 'Noto Nastaliq Urdu', 'Segoe UI', Tahoma, sans-serif;
+      line-height: 2.05;
+    }
+
+    html[lang="ur"] .font-display {
+      font-family: 'Noto Nastaliq Urdu', 'Space Grotesk', serif;
+    }
+
+    html[lang="ur"] .urdu-tight {
+      line-height: 1.8;
+    }
+
+    #cosmos-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .app-layer {
+      position: relative;
+      z-index: 10;
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(167, 139, 250, 0.45);
+      box-shadow: 0 12px 36px -10px rgba(139, 92, 246, 0.28), 0 0 24px -6px rgba(245, 158, 11, 0.14);
+    }
+
+    .portal-card:hover {
+      transform: translateY(-5px) scale(1.01);
+    }
+
+    /* Black Hole Portal Overlay */
+    #portal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(6, 5, 18, 0.88) 0%, rgba(2, 2, 8, 0.98) 70%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: all;
+    }
+
+    #portal-overlay.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    #portal-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .portal-label-wrap {
+      position: relative;
+      z-index: 5;
+      text-align: center;
+      pointer-events: none;
+      animation: portalPulse 1s ease-in-out infinite alternate;
+    }
+
+    @keyframes portalPulse {
+      from { transform: scale(0.97); opacity: 0.85; }
+      to { transform: scale(1.03); opacity: 1; }
+    }
+
+    .page-enter {
+      animation: pageFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pageFadeUp {
+      from { opacity: 0; transform: translateY(14px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .gradient-text {
+      background: linear-gradient(125deg, #ffffff 0%, #c4b5fd 42%, #fcd34d 85%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #060814; }
+    ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.38); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(139, 92, 246, 0.65); }
+
+    .article-prose p {
+      margin-bottom: 1rem;
+      line-height: 1.85;
+    }
+    html[lang="ur"] .article-prose p {
+      line-height: 2.35;
+    }
