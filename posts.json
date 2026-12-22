@@ -1,4 +1,51 @@
 [{
+  "id": "custom-daily-1797939234130",
+  "slug": "how-to-check-your-cm-kamal-yojana-10-000-payment-status-safely",
+  "section": "daily",
+  "date": "2026-12-22",
+  "tag": {
+    "en": "Breaking Update",
+    "hi": "Breaking Update",
+    "ur": "Breaking Update"
+  },
+  "title": {
+    "en": "How to Check Your CM Kamal Yojana ₹10,000 Payment Status Safely",
+    "hi": "हिंदी गाइड: CM कमल योजना के ₹10,000 पेमेंट का स्टेटस सुरक्षित तरीके से कैसे चेक करें",
+    "ur": "How to Check Your CM Kamal Yojana ₹10,000 Payment Status Safely"
+  },
+  "summary": {
+    "en": "जरूरी सावधानी: CM कमल योजना का आवेदन और स्टेटस चेक करना पूरी तरह निशुल्क है। किसी भी अनजान वेबसाइट पर अपना आधार नंबर, बैंक जानकारी या OTP साझा न करें। किसी भी धोखाधड़ी की तुरंत शिकायत 1930 (साइबर हेल्पलाइन) या 1076 (CM हेल्पलाइन) पर करें।",
+    "hi": "जरूरी सावधानी: CM कमल योजना का आवेदन और स्टेटस चेक करना पूरी तरह निशुल्क है। किसी भी अनजान वेबसाइट पर अपना आधार नंबर, बैंक जानकारी या OTP साझा न करें। किसी भी धोखाधड़ी की तुरंत शिकायत 1930 (साइबर हेल्पलाइन) या 1076 (CM हेल्पलाइन) पर करें।",
+    "ur": "जरूरी सावधानी: CM कमल योजना का आवेदन और स्टेटस चेक करना पूरी तरह निशुल्क है। किसी भी अनजान वेबसाइट पर अपना आधार नंबर, बैंक जानकारी या OTP साझा न करें। किसी भी धोखाधड़ी की तुरंत शिकायत 1930 (साइबर हेल्पलाइन) या 1076 (CM हेल्पलाइन) पर करें।"
+  },
+  "body": {
+    "en": [
+      "#cmkaml \nStep 1: Check Your Registered Mobile SMSThe Uttar Pradesh government primarily sends application verification and payment updates directly via SMS to the mobile number you registered during application. Keep your registered number active and check your inbox regularly.",
+      "Step 2: Check Status on the Official PortalOpen your browser and type the official URL carefully: cmkamal.up.gov.in. Double-check the spelling to avoid lookalike scam websites.   On the homepage, click on the \"Application Status\" option (do not click \"New Registration\").   Enter your Application Number exactly as printed on your acknowledgement slip or saved PDF, including any leading zeros.   Type the Captcha code displayed on the screen and click Submit.   Your current form status (Approved, Pending, or Correction needed) will appear on the screen.",
+      "Step 3: Verify the ₹10,000 Credit in Your BankAn \"Approved\" form status and the actual bank deposit are separate steps. Even if you haven't received a bank SMS, check your account directly:   Open your official mobile banking app and look at recent transaction history for a ₹10,000 credit via DBT.   Alternatively, get an ATM mini-statement or visit your bank branch to update your passbook.",
+      "Step 4: Confirm Your Aadhaar & DBT Link (If Payment Is Missing)Because the ₹10,000 is sent via Direct Benefit Transfer (DBT), it requires your bank account to be Aadhaar-seeded and mapped with NPCI:   Visit the official UIDAI myAadhaar portal (Check Bank Seeding Status) or NPCI’s portal (npci.org.in → Bharat Aadhaar Seeding Enabler / Aadhaar Mapped Status).Enter your 12-digit Aadhaar number and verify with the OTP sent to your mobile.If it shows Inactive or Not Seeded, visit your bank branch with your Aadhaar card and passbook to enable DBT/NPCI mapping.",
+      "Step 5: Get Offline Help (If Needed)If your status isn't updating online, visit your nearest Gram Panchayat Secretariat, Common Service Centre (CSC), or urban local body (Nagar Nigam / Nagar Palika) office with your application receipt.",
+      "Safety Warning: The application and status check are 100% free. Never share your OTP, UPI PIN, ATM card details, or Aadhaar number on unknown websites or with anyone calling to \"release your payment\". To report fraud, call 1930 (Cyber Crime Helpline) or 1076 (UP CM Helpline)."
+    ],
+    "hi": [
+      "#CM कमल योजना के ₹10,000 पेमेंट का स्टेटस सुरक्षित तरीके से कैसे चेक करें ?",
+      "स्टेप 1: अपने रजिस्टर्ड मोबाइल का SMS इनबॉक्स चेक करेंसरकार द्वारा आवेदन के सत्यापन (verification) और ₹10,000 की किस्त से जुड़ी जानकारी मुख्य रूप से आपके पंजीकृत मोबाइल नंबर पर SMS के माध्यम से भेजी जा रही है। इसलिए अपना रजिस्टर्ड नंबर चालू रखें और मैसेज बॉक्स चेक करती रहें।",
+      "स्टेप 2: आधिकारिक वेबसाइट पर आवेदन का स्टेटस देखेंअपने फोन या कंप्यूटर के ब्राउज़र में केवल आधिकारिक वेबसाइट cmkamal.up.gov.in खोलें। किसी भी फर्जी लिंक पर क्लिक करने से बचें।   होमपेज पर \"Application Status\" (आवेदन की स्थिति) वाले विकल्प पर क्लिक करें।   अपनी रसीद पर लिखा Application Number (आवेदन संख्या) बिल्कुल सही-सही दर्ज करें।   स्क्रीन पर दिख रहा CAPTCHA कोड भरें और Submit बटन पर क्लिक कर दें।   अब स्क्रीन पर आपके फॉर्म की स्थिति (Approved, Pending या त्रुटि सुधार) दिखाई दे जाएगी।",
+      "स्टेप 3: बैंक खाते में ₹10,000 आए या नहीं, ऐसे जांचेंआवेदन स्वीकृत (Approved) होना और पैसा खाते में आना दो अलग-अलग चरण हैं। कई बार बैंक से SMS नहीं आता लेकिन पैसा आ चुका होता है:   अपने बैंक के आधिकारिक मोबाइल बैंकिंग ऐप में जाकर लेन-देन (transaction history) में ₹10,000 की क्रेडिट एंट्री देखें।   या फिर ATM से मिनी स्टेटमेंट निकालें अथवा बैंक जाकर अपनी पासबुक अपडेट करवाएं।",
+      "स्टेप 4: अगर पैसा नहीं आया, तो आधार-DBT लिंक स्टेटस चेक करेंयोजना का पैसा सीधे DBT (डायरेक्ट बेनिफिट ट्रांसफर) से भेजा जाता है, जिसके लिए बैंक खाते का आधार और NPCI से लिंक होना जरूरी है:   UIDAI के myAadhaar पोर्टल (Check Bank Seeding Status) या NPCI की वेबसाइट (npci.org.in पर Aadhaar Mapped Status) पर जाएं।अपना 12 अंकों का आधार नंबर और मोबाइल पर आया OTP डालकर जांचें।यदि स्टेटस Inactive या Not Seeded दिखाए, तो तुरंत अपना आधार कार्ड और पासबुक लेकर बैंक शाखा जाएं और Aadhaar Seeding / NPCI Mapping चालू करवाएं।",
+      "स्टेप 5: ऑफलाइन सहायता लेंअगर ऑनलाइन स्टेटस देखने में दिक्कत आ रही है, तो अपनी आवेदन रसीद लेकर नजदीकी ग्राम पंचायत सचिवालय, जन सेवा केंद्र (CSC) या नगर निकाय कार्यालय में संपर्क करें।",
+      "जरूरी सावधानी: CM कमल योजना का आवेदन और स्टेटस चेक करना पूरी तरह निशुल्क है। किसी भी अनजान वेबसाइट पर अपना आधार नंबर, बैंक जानकारी या OTP साझा न करें। किसी भी धोखाधड़ी की तुरंत शिकायत 1930 (साइबर हेल्पलाइन) या 1076 (CM हेल्पलाइन) पर करें।"
+    ],
+    "ur": [
+      "#cmkaml \nStep 1: Check Your Registered Mobile SMSThe Uttar Pradesh government primarily sends application verification and payment updates directly via SMS to the mobile number you registered during application. Keep your registered number active and check your inbox regularly.",
+      "Step 2: Check Status on the Official PortalOpen your browser and type the official URL carefully: cmkamal.up.gov.in. Double-check the spelling to avoid lookalike scam websites.   On the homepage, click on the \"Application Status\" option (do not click \"New Registration\").   Enter your Application Number exactly as printed on your acknowledgement slip or saved PDF, including any leading zeros.   Type the Captcha code displayed on the screen and click Submit.   Your current form status (Approved, Pending, or Correction needed) will appear on the screen.",
+      "Step 3: Verify the ₹10,000 Credit in Your BankAn \"Approved\" form status and the actual bank deposit are separate steps. Even if you haven't received a bank SMS, check your account directly:   Open your official mobile banking app and look at recent transaction history for a ₹10,000 credit via DBT.   Alternatively, get an ATM mini-statement or visit your bank branch to update your passbook.",
+      "Step 4: Confirm Your Aadhaar & DBT Link (If Payment Is Missing)Because the ₹10,000 is sent via Direct Benefit Transfer (DBT), it requires your bank account to be Aadhaar-seeded and mapped with NPCI:   Visit the official UIDAI myAadhaar portal (Check Bank Seeding Status) or NPCI’s portal (npci.org.in → Bharat Aadhaar Seeding Enabler / Aadhaar Mapped Status).Enter your 12-digit Aadhaar number and verify with the OTP sent to your mobile.If it shows Inactive or Not Seeded, visit your bank branch with your Aadhaar card and passbook to enable DBT/NPCI mapping.",
+      "Step 5: Get Offline Help (If Needed)If your status isn't updating online, visit your nearest Gram Panchayat Secretariat, Common Service Centre (CSC), or urban local body (Nagar Nigam / Nagar Palika) office with your application receipt.",
+      "Safety Warning: The application and status check are 100% free. Never share your OTP, UPI PIN, ATM card details, or Aadhaar number on unknown websites or with anyone calling to \"release your payment\". To report fraud, call 1930 (Cyber Crime Helpline) or 1076 (UP CM Helpline)."
+    ]
+  }
+},{
   "id": "custom-daily-1797938514492",
   "slug": "10-000-direct-to-your-bank-today-pm-modi-launches-cm-kamal-yojana-in-var",
   "section": "daily",
