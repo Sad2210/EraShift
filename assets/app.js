@@ -138,6 +138,10 @@ const UI = {
       crypto: "Crypto",
       trivia: "Trivia",
       news: "World News",
+      daily: "Daily Updates",
+      forex: "Forex News",
+      trending: "Trending",
+      health: "Healthy Lifestyle",
       game: "Game"
     }
   },
@@ -260,6 +264,10 @@ const UI = {
       crypto: "क्रिप्टो",
       trivia: "ट्रिविया",
       news: "विश्व समाचार",
+      daily: "दैनिक अपडेट",
+      forex: "फ़ॉरेक्स समाचार",
+      trending: "ट्रेंडिंग",
+      health: "स्वस्थ जीवनशैली",
       game: "गेम"
     }
   },
@@ -382,6 +390,10 @@ const UI = {
       crypto: "کرپٹو",
       trivia: "معلومات",
       news: "عالمی خبریں",
+      daily: "روزانہ اپ ڈیٹس",
+      forex: "فاریکس خبریں",
+      trending: "ٹرینڈنگ",
+      health: "صحت مند طرز زندگی",
       game: "گیم"
     }
   }
@@ -1940,20 +1952,41 @@ ARTICLES.health = HEALTH_INDEX_100.map(m => ({
   }
 }));
 
-async function loadFullHealthArticles() {
-  if (state.healthFullLoaded || state.healthFullLoading) return;
+let _healthLoadPromise = null;
+async function loadFullHealthArticles(forceRetry = false) {
+  if (state.healthFullLoaded) return true;
+  if (_healthLoadPromise && !forceRetry) return _healthLoadPromise;
   state.healthFullLoading = true;
-  try {
-    const res = await fetch("/data/health_articles.json", { cache: "force-cache" });
-    if (res.ok) {
-      const fullList = await res.json();
-      if (Array.isArray(fullList) && fullList.length > 0) {
-        ARTICLES.health = fullList;
-        state.healthFullLoaded = true;
+  state.healthLoadError = null;
+  _healthLoadPromise = (async () => {
+    const urls = ["/data/health_articles.json", "./data/health_articles.json", "data/health_articles.json"];
+    let lastErr = "File not found";
+    for (const url of urls) {
+      try {
+        const res = await fetch(url, { cache: forceRetry ? "reload" : "default" });
+        if (!res.ok) {
+          lastErr = `HTTP ${res.status} at ${url}`;
+          continue;
+        }
+        const fullList = await res.json();
+        if (Array.isArray(fullList) && fullList.length > 0) {
+          ARTICLES.health = fullList;
+          state.healthFullLoaded = true;
+          state.healthFullLoading = false;
+          state.healthLoadError = null;
+          return true;
+        }
+        lastErr = "Invalid article data";
+      } catch (e) {
+        lastErr = e && e.message ? e.message : "Network error";
       }
     }
-  } catch (e) {}
-  state.healthFullLoading = false;
+    state.healthFullLoading = false;
+    state.healthLoadError = lastErr;
+    _healthLoadPromise = null;
+    return false;
+  })();
+  return _healthLoadPromise;
 }
 
 const state = {
@@ -2489,15 +2522,18 @@ function renderNavbar() {
 
   const navItems = ["home", "ai", "history", "psychology", "cricket", "crypto", "trivia", "news", "daily", "forex", "trending", "health", "game"];
   const desktopNav = document.getElementById("desktop-nav");
+  desktopNav.className = "hidden lg:flex flex-wrap items-center justify-center gap-0.5 text-xs xl:text-[13px] font-medium text-slate-300";
   desktopNav.innerHTML = navItems.map(id => {
     const active = state.page === id;
-    return `<button data-nav="${id}" class="px-3 py-1.5 rounded-full transition-all ${active ? 'bg-violet-500/25 text-amber-200 border border-violet-400/40' : 'hover:bg-white/5 hover:text-white'}">${t.nav[id]}</button>`;
+    const label = (t.nav && t.nav[id]) ? t.nav[id] : id;
+    return `<button data-nav="${id}" class="px-2.5 py-1.5 rounded-full whitespace-nowrap transition-all ${active ? 'bg-violet-500/25 text-amber-200 border border-violet-400/40' : 'hover:bg-white/5 hover:text-white'}">${label}</button>`;
   }).join("");
 
   const mobileNavLinks = document.getElementById("mobile-nav-links");
   mobileNavLinks.innerHTML = navItems.map(id => {
     const active = state.page === id;
-    return `<button data-nav="${id}" class="px-3 py-2 rounded-xl text-sm font-medium text-start transition-all ${active ? 'bg-violet-500/25 text-amber-200 border border-violet-400/40' : 'bg-slate-900/60 text-slate-300 hover:bg-slate-800'}">${t.nav[id]}</button>`;
+    const label = (t.nav && t.nav[id]) ? t.nav[id] : id;
+    return `<button data-nav="${id}" class="px-3 py-2 rounded-xl text-sm font-medium text-start transition-all ${active ? 'bg-violet-500/25 text-amber-200 border border-violet-400/40' : 'bg-slate-900/60 text-slate-300 hover:bg-slate-800'}">${label}</button>`;
   }).join("");
 
   document.querySelectorAll("[data-nav]").forEach(btn => {
@@ -4050,8 +4086,52 @@ function trackEvent(eventName, params = {}) {
 }
 
 async function openArticleModal(secId, artId) {
+  const modal = document.getElementById("article-modal");
+  const body = document.getElementById("modal-body");
   if (secId === "health" && !state.healthFullLoaded) {
-    await loadFullHealthArticles();
+    const preview = (ARTICLES.health || []).find(a => a.id === artId);
+    if (preview) {
+      document.getElementById("modal-badge").textContent = preview.tag[state.lang];
+      document.getElementById("modal-date").textContent = preview.date || "";
+      body.style.fontSize = `${state.modalFontSize}px`;
+      body.innerHTML = `
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mb-4 leading-snug urdu-tight">${preview.title[state.lang]}</h2>
+        <p class="text-slate-300 mb-4">${preview.summary ? preview.summary[state.lang] : ""}</p>
+        <div class="flex items-center gap-3 px-4 py-3 rounded-xl bg-emerald-500/10 border border-emerald-400/30 text-emerald-200 text-sm">
+          <span class="inline-block w-4 h-4 rounded-full border-2 border-emerald-300 border-t-transparent animate-spin"></span>
+          <span>Loading full 1,500+ word guide...</span>
+        </div>
+      `;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    }
+    const ok = await loadFullHealthArticles();
+    if (!ok && preview) {
+      body.innerHTML = `
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mb-4 leading-snug urdu-tight">${preview.title[state.lang]}</h2>
+        <p class="text-slate-200 mb-4">${preview.summary ? preview.summary[state.lang] : ""}</p>
+        <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-400/40 text-amber-100 text-sm space-y-2">
+          <p class="font-semibold">Full guide file could not be loaded (${state.healthLoadError || "not found"}).</p>
+          <p class="text-slate-300">Make sure <code>data/health_articles.json</code> is uploaded inside your GitHub repo root and deployed on Vercel.</p>
+          <button id="retry-health-load" class="mt-2 px-4 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs">Retry Loading</button>
+        </div>
+      `;
+      const retryBtn = document.getElementById("retry-health-load");
+      if (retryBtn) {
+        retryBtn.addEventListener("click", async () => {
+          retryBtn.textContent = "Loading...";
+          retryBtn.disabled = true;
+          const okRetry = await loadFullHealthArticles(true);
+          if (okRetry) openArticleModal(secId, artId);
+          else {
+            retryBtn.textContent = "Retry Loading";
+            retryBtn.disabled = false;
+          }
+        });
+      }
+      return;
+    }
   }
   let art = null;
   if (secId.startsWith("country_")) {
@@ -4069,13 +4149,11 @@ async function openArticleModal(secId, artId) {
 
   document.getElementById("modal-badge").textContent = art.tag[state.lang];
   document.getElementById("modal-date").textContent = dateVal;
-  const body = document.getElementById("modal-body");
   body.style.fontSize = `${state.modalFontSize}px`;
   body.innerHTML = `
     <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mb-5 leading-snug urdu-tight">${art.title[state.lang]}</h2>
     ${art.body[state.lang].map(p => `<p class="text-slate-200">${p}</p>`).join("")}
   `;
-  const modal = document.getElementById("article-modal");
   modal.classList.remove("hidden");
   modal.classList.add("flex");
   document.body.style.overflow = "hidden";
