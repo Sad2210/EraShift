@@ -3634,9 +3634,9 @@ function renderArticleSection(secId) {
               <h2 class="font-display text-lg font-bold text-white leading-snug urdu-tight">${art.title[state.lang]}</h2>
               <p class="text-sm text-slate-300 leading-relaxed">${art.summary[state.lang]}</p>
             </div>
-            ${secId === "health" && art.slug ? `
+            ${art.slug ? `
               <div class="mt-2 flex items-center gap-2">
-                <a href="/articles/health/${art.slug}.html" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-xs font-bold text-emerald-200 transition-all">
+                <a href="/articles/${secId}/${art.slug}.html" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-xs font-bold text-emerald-200 transition-all">
                   <span>${t.readArticle}</span>
                   <span>↗</span>
                 </a>
@@ -5068,6 +5068,7 @@ async function loadCustomPosts() {
       const tagEn = (p.tag && p.tag.en) ? p.tag.en : String(p.tag || "Daily Update");
       ARTICLES[p.section].unshift({
         id: p.id,
+        slug: p.slug || null,
         date: p.date || "",
         tag: { en: tagEn, hi: (p.tag && p.tag.hi) || tagEn, ur: (p.tag && p.tag.ur) || tagEn },
         title: { en: titleEn, hi: (p.title && p.title.hi) || titleEn, ur: (p.title && p.title.ur) || titleEn },
