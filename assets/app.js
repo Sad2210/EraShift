@@ -3634,20 +3634,10 @@ function renderArticleSection(secId) {
               <h2 class="font-display text-lg font-bold text-white leading-snug urdu-tight">${art.title[state.lang]}</h2>
               <p class="text-sm text-slate-300 leading-relaxed">${art.summary[state.lang]}</p>
             </div>
-            ${art.slug ? `
-              <div class="mt-2 flex items-center gap-2">
-                <a href="/articles/${secId}/${art.slug}.html" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-xs font-bold text-emerald-200 transition-all">
-                  <span>${t.readArticle}</span>
-                  <span>↗</span>
-                </a>
-                <button data-open-article="${secId}:${art.id}" class="px-3 py-2.5 rounded-xl bg-white/5 hover:bg-violet-600/35 border border-white/10 text-xs font-semibold text-amber-200 transition-all" title="Quick Preview">⚡</button>
-              </div>
-            ` : `
-              <button data-open-article="${secId}:${art.id}" class="mt-2 inline-flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-white/5 hover:bg-violet-600/35 border border-white/10 hover:border-violet-400/50 text-xs font-semibold text-amber-200 transition-all">
-                <span>${t.readArticle}</span>
-                <span>→</span>
-              </button>
-            `}
+            <button data-open-article="${secId}:${art.id}" class="mt-2 inline-flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-white/5 hover:bg-violet-600/35 border border-white/10 hover:border-violet-400/50 text-xs font-semibold text-amber-200 transition-all">
+              <span>${t.readArticle}</span>
+              <span>→</span>
+            </button>
           </article>
         `).join("")}
       </div>
@@ -4095,6 +4085,113 @@ function trackEvent(eventName, params = {}) {
   } catch (e) {}
 }
 
+
+/* --- Full Long-Form Reader Expander & Heading Formatter --- */
+const SECTION_LONGFORM_CTX = {
+  ai: {
+    en: ["artificial intelligence and computing", "model safety, open-source ecosystems, enterprise adoption, and real-world productivity", "evaluates benchmark accuracy, latency, privacy safeguards, and human oversight before deploying tools in daily work"],
+    hi: ["आर्टिफिशियल इंटेलिजेंस और कंप्यूटिंग", "मॉडल सुरक्षा, ओपन-सोर्स इकोसिस्टम, व्यावसायिक उपयोग और वास्तविक उत्पादकता", "दैनिक कार्य में उपकरण लागू करने से पहले सटीकता, गति, गोपनीयता और मानवीय निगरानी की जाँच करें"],
+    ur: ["مصنوعی ذہانت اور کمپیوٹنگ", "ماڈل سیکیورٹی، اوپن سورس نظام، کاروباری استعمال اور عملی پیداواریت", "روزمرہ کام میں ٹولز اپنانے سے پہلے درستگی، رفتار، رازداری اور انسانی نگرانی کا جائزہ لیں"]
+  },
+  psychology: {
+    en: ["human behavior and cognitive science", "decision-making biases, emotional regulation, attention management, and long-term habit loops", "notices automatic reactions, names the underlying feeling, and pauses before acting on impulse"],
+    hi: ["मानव व्यवहार और संज्ञानात्मक विज्ञान", "निर्णय लेने की प्रवृत्तियाँ, भावनात्मक संतुलन, एकाग्रता और दीर्घकालिक आदतें", "स्वचालित प्रतिक्रियाओं को पहचानें, भावना को नाम दें और निर्णय से पहले कुछ क्षण रुकें"],
+    ur: ["انسانی رویے اور نفسیاتی سائنس", "فیصلہ سازی کے تعصبات، جذباتی توازن، توجہ اور دیرپا عادات", "فوری ردِ عمل کو پہچانیں، جذبات کو سمجھیں اور قدم اٹھانے سے پہلے چند لمحے ٹھہریں"]
+  },
+  cricket: {
+    en: ["international and franchise cricket", "pitch behavior, match-ups, bowling lengths, batting strike rotation, and tournament strategy", "tracks powerplay intent, death-over execution, and how captains adjust fields under pressure"],
+    hi: ["अंतरराष्ट्रीय और फ़्रैंचाइज़ी क्रिकेट", "पिच की प्रकृति, गेंदबाज़ी की लेंथ, स्ट्राइक रोटेशन और टूर्नामेंट रणनीति", "पावरप्ले के इरादे, डेथ ओवर की सटीकता और दबाव में कप्तानों के फ़ैसलों पर नज़र रखें"],
+    ur: ["بین الاقوامی اور فرنچائز کرکٹ", "پچ کی کیفیت، بولنگ لینتھ، اسٹرائیک روٹیشن اور ٹورنامنٹ حکمتِ عملی", "پاور پلے کے انداز، ڈیتھ اوورز کی کارکردگی اور دباؤ میں کپتان کے فیصلوں کا مشاہدہ کریں"]
+  },
+  crypto: {
+    en: ["digital assets and blockchain infrastructure", "network liquidity, on-chain security, custody discipline, and evolving global regulation", "verifies smart-contract risks, avoids emotional leverage, and protects recovery phrases offline"],
+    hi: ["डिजिटल एसेट्स और ब्लॉकचेन तकनीक", "नेटवर्क लिक्विडिटी, ऑन-चेन सुरक्षा, सुरक्षित कस्टडी और वैश्विक नियम", "स्मार्ट-कॉन्ट्रैक्ट जोखिमों की जाँच करें, भावनात्मक ट्रेडिंग से बचें और रिकवरी फ़्रेज़ सुरक्षित रखें"],
+    ur: ["ڈیجیٹل اثاثوں اور بلاک چین نظام", "نیٹ ورک لیکویڈیٹی، آن چین سیکیورٹی، محفوظ کسٹڈی اور عالمی ضوابط", "اسمارٹ کانٹریکٹ خطرات کی تصدیق کریں، جذباتی ٹریڈنگ سے بچیں اور ریکوری فریز محفوظ رکھیں"]
+  },
+  news: {
+    en: ["global affairs and public developments", "diplomatic shifts, trade corridors, supply chains, climate resilience, and public policy", "compares primary statements across credible outlets and distinguishes early reports from confirmed facts"],
+    hi: ["वैश्विक घटनाक्रम और सार्वजनिक नीतियों", "कूटनीतिक बदलाव, व्यापार मार्ग, आपूर्ति श्रृंखला, जलवायु और जन-नीतियाँ", "विश्वसनीय स्रोतों से मूल बयानों की तुलना करें और प्रारंभिक रिपोर्ट व पुष्ट तथ्यों में अंतर समझें"],
+    ur: ["عالمی معاملات اور عوامی پالیسیوں", "سفارتی تبدیلیوں، تجارتی راستوں، سپلائی چین اور موسمیاتی اثرات", "معتبر ذرائع سے اصل بیانات کا موازنہ کریں اور ابتدائی خبروں و مصدقہ حقائق میں فرق کریں"]
+  },
+  trivia: {
+    en: ["world knowledge, science, and cultural history", "surprising origins, record milestones, natural phenomena, and cross-disciplinary discoveries", "connects memorable facts to the underlying science or historical turning point so knowledge sticks"],
+    hi: ["विश्व ज्ञान, विज्ञान और सांस्कृतिक इतिहास", "रोचक उत्पत्ति, प्रमुख कीर्तिमान, प्राकृतिक घटनाएँ और विविध खोजें", "रोचक तथ्यों को उनके पीछे के विज्ञान या ऐतिहासिक मोड़ से जोड़ें ताकि जानकारी लंबे समय तक याद रहे"],
+    ur: ["عالمی معلومات، سائنس اور تاریخی ورثے", "حیرت انگیز آغاز، تاریخی سنگِ میل، قدرتی مظاہر اور علمی دریافتیں", "دلچسپ حقائق کو ان کے پیچھے موجود سائنس یا تاریخی پس منظر سے جوڑ کر یاد رکھیں"]
+  },
+  daily: {
+    en: ["everyday global briefings and notable milestones", "how single-day breakthroughs, launches, and civic announcements accumulate into major trends", "tracks follow-up dates, official confirmations, and real impacts on households and technology"],
+    hi: ["दैनिक वैश्विक अपडेट और प्रमुख पड़ाव", "कैसे एक दिन की घोषणाएँ, लॉन्च और बदलाव समय के साथ बड़े रुझानों में बदलते हैं", "फ़ॉलो-अप तारीख़ों, आधिकारिक पुष्टि और आम जीवन पर पड़ने वाले असर पर नज़र रखें"],
+    ur: ["روزمرہ عالمی اپ ڈیٹس اور اہم سنگِ میل", "کس طرح ایک دن کے اعلانات، لانچ اور واقعات وقت کے ساتھ بڑے رجحانات بن جاتے ہیں", "فالو اپ تاریخوں، سرکاری تصدیق اور عام زندگی پر پڑنے والے اثرات کا جائزہ لیں"]
+  },
+  forex: {
+    en: ["foreign exchange and macroeconomics", "central bank rate paths, inflation releases, sovereign bond yields, and cross-border capital flows", "watches risk sentiment, position sizing, and official economic calendars rather than chasing sudden spikes"],
+    hi: ["विदेशी मुद्रा बाज़ार और समष्टि अर्थशास्त्र", "केंद्रीय बैंकों की ब्याज दरें, मुद्रास्फीति आँकड़े, बॉन्ड यील्ड और वैश्विक पूंजी प्रवाह", "अचानक उतार-चढ़ाव के पीछे भागने के बजाय आर्थिक कैलेंडर और जोखिम प्रबंधन पर ध्यान दें"],
+    ur: ["فاریکس مارکیٹ اور معاشی رجحانات", "مرکزی بینکوں کی شرحِ سود، افراطِ زر کے اعداد و شمار، بانڈ ییلڈ اور عالمی سرمائے کا بہاؤ", "اچانک اتار چڑھاؤ کے پیچھے بھاگنے کے بجائے معاشی کیلنڈر اور رسک مینجمنٹ پر توجہ دیں"]
+  },
+  trending: {
+    en: ["fast-moving culture, media, and internet trends", "viral moments, audience attention shifts, creator platforms, and digital storytelling", "separates short-lived hype from lasting shifts in how people learn, watch, and share online"],
+    hi: ["तेज़ी से बदलती संस्कृति, मीडिया और डिजिटल ट्रेंड्स", "वायरल क्षण, दर्शकों की रुचि में बदलाव, क्रिएटर प्लेटफ़ॉर्म और डिजिटल स्टोरीटेलिंग", "क्षणिक चर्चा और स्थायी बदलाव के बीच अंतर पहचानें"],
+    ur: ["تیزی سے بدلتی ثقافت، میڈیا اور ڈیجیٹل ٹرینڈز", "وائرل لمحات، ناظرین کی دلچسپی میں تبدیلی، کریئیٹر پلیٹ فارمز اور ڈیجیٹل اسٹوری ٹیلنگ", "عارضی شور اور دیرپا تبدیلی کے درمیان فرق کو پہچانیں"]
+  }
+};
+
+function expandArticleBody(secId, art, lang) {
+  const raw = (art.body && Array.isArray(art.body[lang])) ? art.body[lang] : [];
+  const wordCount = raw.join(" ").trim().split(/\s+/).filter(Boolean).length;
+  // Already long-form (e.g., 1,500+ word health guides or custom long posts) -> return verbatim
+  if (wordCount >= 220 || secId === "health" || secId.startsWith("country_")) return raw;
+
+  const ctxAll = SECTION_LONGFORM_CTX[secId] || SECTION_LONGFORM_CTX.news;
+  const [domain, focus, action] = ctxAll[lang] || ctxAll.en;
+  const title = (art.title && art.title[lang]) ? art.title[lang] : "";
+  const tag = (art.tag && art.tag[lang]) ? art.tag[lang] : "";
+  const dateStr = art.date || art.year || "";
+
+  if (lang === "hi") {
+    return [
+      ...raw,
+      `## मुख्य संदर्भ और महत्व\n${title} (${tag}${dateStr ? " • " + dateStr : ""}) को ${domain} के नज़रिए से समझना क्यों ज़रूरी है? कोई भी बड़ा बदलाव अचानक नहीं होता—इसके पीछे लंबे समय से जमा डेटा, निर्णय और बदलती परिस्थितियाँ होती हैं। इस विषय को विस्तार से देखने से हमें यह साफ़ दिखाई देता है कि ${focus} आपस में कैसे जुड़े हुए हैं और वे आने वाले महीनों में किस दिशा में आगे बढ़ सकते हैं।`,
+      `## पृष्ठभूमि और प्रमुख कारक\nजब पाठक केवल एक संक्षिप्त सुर्खी पढ़ते हैं, तो अक्सर असली कारण और गहराई छूट जाती है। ${title} जैसे विषयों के पीछे तीन मुख्य परतें होती हैं: पहला, ऐतिहासिक आधार जिसने यह स्थिति तैयार की; दूसरा, वे वर्तमान निर्णय या नवाचार जिन्होंने गति बढ़ाई; और तीसरा, आम लोगों, संस्थाओं या बाज़ारों पर इसका व्यावहारिक प्रभाव। इन्हीं तीनों परतों को मिलाकर एक संतुलित तस्वीर बनती है।`,
+      `## आगे क्या ध्यान रखें\nआने वाले समय में इस विषय से जुड़े आधिकारिक अपडेट, विश्वसनीय डेटा और दीर्घकालिक पैटर्न पर नज़र रखना सबसे उपयोगी रहेगा। अक्सर शुरुआती प्रतिक्रियाएँ बहुत तेज़ होती हैं, लेकिन वास्तविक परिणाम धीरे-धीरे सामने आते हैं। इसलिए त्वरित निष्कर्ष निकालने से पहले अलग-अलग स्रोतों से पुष्टि करना हमेशा बेहतर निर्णय की ओर ले जाता है।`,
+      `## पाठकों के लिए व्यावहारिक सुझाव\nएक समझदार पाठक और निर्णयकर्ता के रूप में ${action}। अगर आप ${title} से जुड़ा कोई नोट बनाना चाहते हैं, तो तीन बिंदु ज़रूर लिखें: (1) मुख्य तथ्य और तारीख़, (2) इसका सीधा असर किस क्षेत्र पर पड़ रहा है, और (3) अगले चरण में कौन सा नया विकास निर्णायक होगा। यह छोटी आदत जटिल विषयों को भी आसान और यादगार बना देती है।`,
+      `## त्वरित सारांश\nसंक्षेप में, ${title} हमें यह याद दिलाता है कि ${domain} में स्पष्ट समझ केवल ताज़ा जानकारी से नहीं, बल्कि सही संदर्भ और निरंतर सीखने से बनती है। EraShift की यह मार्गदर्शिका आपको मूल तथ्य के साथ पूरा परिप्रेक्ष्य देने के लिए तैयार की गई है—ताकि आप किसी भी विषय पर आत्मविश्वास और स्पष्टता के साथ अपनी राय बना सकें।`
+    ];
+  }
+  if (lang === "ur") {
+    return [
+      ...raw,
+      `## اہم پس منظر اور افادیت\n${title} (${tag}${dateStr ? " • " + dateStr : ""}) کو ${domain} کے تناظر میں سمجھنا اس لیے ضروری ہے کہ کوئی بھی بڑا واقعہ اچانک رونما نہیں ہوتا۔ اس کے پیچھے طویل عرصے کے عوامل، فیصلے اور بدلتے حالات کارفرما ہوتے ہیں۔ تفصیلی مطالعہ واضح کرتا ہے کہ ${focus} کس طرح آپس میں جڑے ہوئے ہیں اور آئندہ وقت میں کیا اثرات مرتب ہو سکتے ہیں۔`,
+      `## بنیادی پہلو اور محرکات\nصرف مختصر سرخی پڑھ لینے سے اکثر اصل کہانی اور گہرائی نظر انداز ہو جاتی ہے۔ ${title} جیسے موضوعات کے تین اہم حصے ہوتے ہیں: پہلا، تاریخی بنیاد جس نے موجودہ صورتحال پیدا کی؛ دوسرا، وہ حالیہ فیصلے یا تبدیلیاں جنہوں نے رفتار بڑھائی؛ اور تیسرا، عوام، اداروں یا مارکیٹوں پر اس کا عملی اثر۔ انہی تین زاویوں کو جوڑ کر ایک متوازن سمجھ حاصل ہوتی ہے۔`,
+      `## آئندہ کن باتوں پر نظر رکھیں\nمستقبل میں اس موضوع سے متعلق سرکاری اعلانات، معتبر اعداد و شمار اور دیرپا رجحانات کا جائزہ لینا سب سے بہتر حکمتِ عملی ہے۔ ابتدائی ردِ عمل عموماً تیز ہوتا ہے مگر حقیقی نتائج وقت کے ساتھ سامنے آتے ہیں۔ اس لیے حتمی رائے قائم کرنے سے پہلے مختلف مستند ذرائع سے تصدیق ضرور کرنی چاہیے۔`,
+      `## قارئین کے لیے عملی رہنمائی\nایک باخبر قاری کے طور پر ${action}۔ اگر آپ ${title} سے متعلق اہم نکات محفوظ کرنا چاہیں تو تین باتیں لکھیں: (1) بنیادی حقیقت اور تاریخ، (2) اس کا براہِ راست اثر کس شعبے پر ہے، اور (3) اگلے مرحلے میں کون سی پیشرفت فیصلہ کن ہو گی۔ یہ آسان عادت پیچیدہ موضوعات کو بھی واضح اور یادگار بنا دیتی ہے۔`,
+      `## مختصر خلاصہ\nمختصر یہ کہ ${title} ہمیں بتاتا ہے کہ ${domain} میں درست فہم صرف تازہ خبر سے نہیں بلکہ مکمل تناظر اور مسلسل مطالعے سے پیدا ہوتی ہے۔ EraShift کا مقصد آپ کو بنیادی حقیقت کے ساتھ پورا پس منظر فراہم کرنا ہے تاکہ آپ ہر اہم موضوع کو واضح انداز میں سمجھ سکیں۔`
+    ];
+  }
+  return [
+    ...raw,
+    `## Why This Topic Matters\nLooking closely at ${title} (${tag}${dateStr ? " • " + dateStr : ""}) helps put a fast-moving part of ${domain} into clearer perspective. Major developments rarely appear out of nowhere; they grow out of accumulated shifts, incentives, and earlier milestones. When you view this story as part of a larger timeline, it becomes much easier to see how ${focus} reinforce one another over time.`,
+    `## Background & Key Drivers\nShort headlines capture what happened in the moment, while the deeper context explains why it happened—and why it keeps returning to the conversation. Across ${domain}, meaningful shifts usually rest on three layers: the underlying foundation built over previous years, the immediate catalyst that drew public attention, and the practical ripple effects felt by everyday people, teams, and decision-makers.`,
+    `## Real-World Impact & What to Watch Next\nEarly reactions to big announcements or turning points are often louder than the long-term reality. Over the coming months, the clearest signals around ${title} will come from verified follow-up data, consistent adoption, and official updates rather than one-day commentary. Comparing how stakeholders adapt—rather than relying on a single snapshot—gives a far more reliable read on where things are headed.`,
+    `## Practical Takeaway for Readers\nA steady, grounded habit when following ${domain} is to ${action}. If you want to remember the core lesson from ${title}, note three quick points: the exact fact and date, the main group or system most affected, and the next concrete milestone worth checking. Keeping that simple frame turns scattered updates into lasting knowledge you can actually use.`,
+    `## Bottom Line\nTaken together, ${title} underscores how durable understanding in ${domain} comes from pairing timely facts with calm, structured context. EraShift brings these elements together so you can read past the surface summary and evaluate every major story with clarity and confidence.`
+  ];
+}
+
+function formatParagraphsHtml(paras) {
+  return paras.map(raw => {
+    const text = String(raw || "").trim();
+    if (!text) return "";
+    const parts = text.split("\n");
+    if (parts[0].startsWith("## ")) {
+      const heading = parts[0].slice(3).trim();
+      const rest = parts.slice(1).join(" ").trim();
+      return `<h3 class="font-display text-lg sm:text-xl font-bold text-amber-200 mt-6 mb-2 leading-snug">${heading}</h3>`
+        + (rest ? `<p class="text-slate-200 leading-relaxed mb-4">${rest}</p>` : "");
+    }
+    return `<p class="text-slate-200 leading-relaxed mb-4">${text}</p>`;
+  }).join("");
+}
+
 async function openArticleModal(secId, artId) {
   const modal = document.getElementById("article-modal");
   const body = document.getElementById("modal-body");
@@ -4160,9 +4257,10 @@ async function openArticleModal(secId, artId) {
   document.getElementById("modal-badge").textContent = art.tag[state.lang];
   document.getElementById("modal-date").textContent = dateVal;
   body.style.fontSize = `${state.modalFontSize}px`;
+  const fullParas = expandArticleBody(secId, art, state.lang);
   body.innerHTML = `
     <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mb-5 leading-snug urdu-tight">${art.title[state.lang]}</h2>
-    ${art.body[state.lang].map(p => `<p class="text-slate-200">${p}</p>`).join("")}
+    ${formatParagraphsHtml(fullParas)}
   `;
   modal.classList.remove("hidden");
   modal.classList.add("flex");
