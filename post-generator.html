@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>EraShift Post Generator — Publish to posts.json</title>
+  <title>EraShift SEO Post Generator — JSON + Static Article HTML</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="stylesheet" href="assets/styles.css" />
@@ -13,11 +13,11 @@
   <main class="max-w-3xl mx-auto space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/35">✍️ EraShift Easy Publisher</span>
-        <h1 class="font-display text-3xl font-extrabold text-white mt-2">Write Daily News → Copy JSON</h1>
-        <p class="text-xs sm:text-sm text-slate-400 mt-1">Fill in your post below, copy the generated JSON block, and paste it at the top of <code class="text-amber-200">posts.json</code> on GitHub.</p>
+        <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/35">✍️ EraShift Easy SEO Publisher</span>
+        <h1 class="font-display text-3xl font-extrabold text-white mt-2">Write Post → JSON + Full SEO Page</h1>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">One form generates your <code class="text-amber-200">posts.json</code> entry, a downloadable standalone SEO <code class="text-emerald-300">.html</code> page (with Schema.org JSON-LD, TOC, GA4 &amp; AdSense), plus ready-to-paste <code class="text-sky-300">sitemap.xml</code> &amp; <code class="text-sky-300">rss.xml</code> lines.</p>
       </div>
-      <a href="daily-updates.html" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-amber-200">← View Daily Updates</a>
+      <a href="daily-updates.html" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-amber-200">← Back to Site</a>
     </div>
 
     <form id="pg-form" class="glass-card rounded-3xl p-6 border-indigo-400/25 space-y-4">
@@ -34,7 +34,7 @@
             <option value="ai">AI</option>
             <option value="psychology">Psychology</option>
             <option value="trivia">Trivia</option>
-          <option value="health">Healthy Lifestyle</option>
+            <option value="health">Healthy Lifestyle</option>
           </select>
         </div>
         <div>
@@ -55,38 +55,332 @@
       </div>
 
       <div class="space-y-2 pt-2 border-t border-white/10">
-        <div class="text-xs font-bold uppercase tracking-wider text-cyan-300">Short Summary (1–2 sentences)</div>
-        <textarea id="pg-sum-en" required rows="2" placeholder="Short summary shown on the card..." class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-white/15 text-sm text-white"></textarea>
+        <div class="text-xs font-bold uppercase tracking-wider text-cyan-300">Short Summary / Meta Description (1–2 sentences)</div>
+        <textarea id="pg-sum-en" required rows="2" placeholder="Short summary shown on the card and Google search snippet..." class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-white/15 text-sm text-white"></textarea>
       </div>
 
       <div class="space-y-2 pt-2 border-t border-white/10">
-        <div class="text-xs font-bold uppercase tracking-wider text-violet-300">Full Article Body (blank line separates paragraphs)</div>
-        <textarea id="pg-body-en" required rows="5" placeholder="Write your full article here..." class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-white/15 text-sm text-white"></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-violet-300">Full Article Body (blank line separates paragraphs)</div>
+          <span class="text-[11px] text-emerald-300">Tip: start a line with <code>## </code> for an SEO heading &amp; TOC item</span>
+        </div>
+        <textarea id="pg-body-en" required rows="6" placeholder="## Key Highlight&#10;Write your full article here..." class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-white/15 text-sm text-white"></textarea>
         <textarea id="pg-body-hi" rows="3" placeholder="पूरा लेख हिन्दी में (वैकल्पिक — खाली छोड़ने पर ऊपर का टेक्स्ट इस्तेमाल होगा)" class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-white/15 text-sm text-white"></textarea>
         <textarea id="pg-body-ur" rows="3" dir="rtl" placeholder="مکمل مضمون اردو میں (اختیاری)" class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-white/15 text-sm text-white"></textarea>
       </div>
 
       <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-violet-600 hover:from-amber-400 hover:to-violet-500 text-white font-bold text-sm shadow-lg">
-        ✨ Generate Post JSON
+        ✨ Generate Post JSON + SEO HTML Page
       </button>
     </form>
 
-    <div id="pg-output-wrap" class="hidden glass-card rounded-3xl p-6 border-emerald-400/35 space-y-3">
-      <div class="flex items-center justify-between gap-2">
-        <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">✅ Ready to Paste Inside posts.json (right after the opening [ bracket)</span>
-        <button id="pg-copy-btn" class="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">Copy JSON</button>
+    <div id="pg-output-wrap" class="hidden space-y-5">
+      <!-- 1. Standalone SEO HTML Download -->
+      <div class="glass-card rounded-3xl p-6 border-emerald-400/40 bg-emerald-950/20 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">1. Full Standalone SEO Article Page</span>
+            <p class="text-xs text-slate-300 mt-1">Upload this file to GitHub at: <code id="pg-seo-path" class="text-emerald-200 font-bold">articles/daily/post.html</code></p>
+          </div>
+          <button id="pg-download-html-btn" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow">
+            ⬇ Download SEO Article HTML
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-400">Includes: canonical URL, Open Graph &amp; Twitter cards, <code>Article</code> + <code>BreadcrumbList</code> JSON-LD Schema, Table of Contents, EN/HI/UR switcher (RTL for Urdu), share buttons, GA4 (<code>G-NKE9H3KLXH</code>), and AdSense (<code>ca-pub-9818992528606894</code>).</p>
       </div>
-      <pre id="pg-output" class="p-4 rounded-xl bg-slate-950 border border-white/10 text-xs font-mono text-amber-200 overflow-x-auto whitespace-pre-wrap"></pre>
-      <p class="text-[11px] text-slate-400">Tip: Don't forget to keep the trailing comma <code>,</code> if there is another post below it inside <code>posts.json</code>. Save &amp; Commit on GitHub and Vercel publishes it automatically in ~30 seconds!</p>
+
+      <!-- 2. posts.json Snippet -->
+      <div class="glass-card rounded-3xl p-6 border-amber-400/35 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-300">2. Paste Inside posts.json (right after the opening [ bracket)</span>
+          <button id="pg-copy-btn" class="px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">Copy JSON</button>
+        </div>
+        <pre id="pg-output" class="p-4 rounded-xl bg-slate-950 border border-white/10 text-xs font-mono text-amber-200 overflow-x-auto whitespace-pre-wrap"></pre>
+        <p class="text-[11px] text-slate-400">Keep the trailing comma <code>,</code> if another post is below it inside <code>posts.json</code>.</p>
+      </div>
+
+      <!-- 3. Sitemap + RSS Snippets -->
+      <div class="glass-card rounded-3xl p-6 border-sky-400/35 space-y-4">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-300">3A. Optional: Add to sitemap.xml (before &lt;/urlset&gt;)</span>
+            <button id="pg-copy-sm-btn" class="px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs">Copy Sitemap Line</button>
+          </div>
+          <pre id="pg-sm-output" class="p-3 rounded-xl bg-slate-950 border border-white/10 text-[11px] font-mono text-sky-200 overflow-x-auto whitespace-pre-wrap"></pre>
+        </div>
+        <div class="space-y-2 pt-3 border-t border-white/10">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-violet-300">3B. Optional: Add to rss.xml (right after &lt;atom:link ... /&gt;)</span>
+            <button id="pg-copy-rss-btn" class="px-3 py-1 rounded-lg bg-violet-500 hover:bg-violet-400 text-white font-bold text-xs">Copy RSS Item</button>
+          </div>
+          <pre id="pg-rss-output" class="p-3 rounded-xl bg-slate-950 border border-white/10 text-[11px] font-mono text-violet-200 overflow-x-auto whitespace-pre-wrap"></pre>
+        </div>
+      </div>
     </div>
   </main>
 
   <script>
+    const DOMAIN = "https://www.erashift.surf";
+    const GA4_ID = "G-NKE9H3KLXH";
+    const ADSENSE_PUB = "ca-pub-9818992528606894";
+    const SECTION_META = {
+      daily: { name: "Daily Updates", page: "/daily-updates.html" },
+      news: { name: "Top World News", page: "/world-news.html" },
+      trending: { name: "Trending News", page: "/trending.html" },
+      forex: { name: "Forex Daily News", page: "/forex.html" },
+      cricket: { name: "Cricket", page: "/cricket.html" },
+      crypto: { name: "Crypto", page: "/crypto.html" },
+      ai: { name: "AI", page: "/ai.html" },
+      psychology: { name: "Psychology", page: "/psychology.html" },
+      trivia: { name: "Trivia", page: "/trivia.html" },
+      health: { name: "Healthy Lifestyle", page: "/healthy-lifestyle.html" }
+    };
+
     const dInput = document.getElementById("pg-date");
     dInput.value = new Date().toISOString().slice(0, 10);
 
+    let lastGeneratedHtml = "";
+    let lastGeneratedFilename = "article.html";
+
     function splitParas(txt) {
       return String(txt || "").split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+    }
+
+    function slugify(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 72)
+        .replace(/-+$/g, "") || ("post-" + Date.now());
+    }
+
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function parseBodyToHtmlAndToc(paragraphs) {
+      const htmlParts = [];
+      const toc = [];
+      let secIdx = 0;
+      for (const raw of paragraphs) {
+        const lines = String(raw || "").trim().split("\n");
+        if (!lines.length) continue;
+        if (lines[0].startsWith("## ")) {
+          secIdx++;
+          const heading = lines[0].slice(3).trim();
+          const secId = "sec-" + secIdx;
+          toc.push({ secId, heading });
+          htmlParts.push(`<h2 id="${secId}" class="text-xl sm:text-2xl font-bold text-white mt-8 mb-3 scroll-mt-24">${esc(heading)}</h2>`);
+          const rest = lines.slice(1).join("\n").trim();
+          if (rest) {
+            htmlParts.push(`<p class="text-slate-200 leading-8 mb-4">${esc(rest).replace(/\n/g, "<br/>")}</p>`);
+          }
+        } else {
+          htmlParts.push(`<p class="text-slate-200 leading-8 mb-4">${esc(lines.join("\n")).replace(/\n/g, "<br/>")}</p>`);
+        }
+      }
+      const tocHtml = toc.length
+        ? `<ol class="space-y-1.5 text-sm list-decimal list-inside text-slate-300">${toc.map(t => `<li><a href="#${t.secId}" class="text-emerald-300 hover:text-amber-200 transition-colors">${esc(t.heading)}</a></li>`).join("")}</ol>`
+        : "";
+      return { html: htmlParts.join("\n"), tocHtml };
+    }
+
+    function buildStandaloneSeoHtml(postObj, slug) {
+      const sec = SECTION_META[postObj.section] || { name: postObj.section, page: "/" };
+      const url = `${DOMAIN}/articles/${postObj.section}/${slug}.html`;
+      const en = parseBodyToHtmlAndToc(postObj.body.en);
+      const hi = parseBodyToHtmlAndToc(postObj.body.hi);
+      const ur = parseBodyToHtmlAndToc(postObj.body.ur);
+      const words = postObj.body.en.join(" ").trim().split(/\s+/).filter(Boolean).length;
+      const readMins = Math.max(1, Math.round(words / 210));
+      const metaDesc = postObj.summary.en.slice(0, 158);
+      const titleEn = postObj.title.en;
+
+      const articleLd = {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": titleEn,
+        "description": metaDesc,
+        "image": `${DOMAIN}/assets/og-card.svg`,
+        "datePublished": postObj.date,
+        "dateModified": postObj.date,
+        "wordCount": words,
+        "articleSection": sec.name,
+        "inLanguage": ["en", "hi", "ur"],
+        "author": { "@type": "Organization", "name": "EraShift Editorial", "url": DOMAIN },
+        "publisher": {
+          "@type": "Organization",
+          "name": "EraShift",
+          "url": DOMAIN,
+          "logo": { "@type": "ImageObject", "url": `${DOMAIN}/assets/favicon.svg` }
+        },
+        "mainEntityOfPage": { "@type": "WebPage", "@id": url }
+      };
+
+      const breadcrumbLd = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": `${DOMAIN}/` },
+          { "@type": "ListItem", "position": 2, "name": sec.name, "item": `${DOMAIN}${sec.page}` },
+          { "@type": "ListItem", "position": 3, "name": titleEn, "item": url }
+        ]
+      };
+
+      const langPayload = {
+        en: { title: postObj.title.en, tag: postObj.tag.en, summary: postObj.summary.en, toc: en.tocHtml, html: en.html, dir: "ltr" },
+        hi: { title: postObj.title.hi, tag: postObj.tag.hi, summary: postObj.summary.hi, toc: hi.tocHtml, html: hi.html, dir: "ltr" },
+        ur: { title: postObj.title.ur, tag: postObj.tag.ur, summary: postObj.summary.ur, toc: ur.tocHtml, html: ur.html, dir: "rtl" }
+      };
+      const safeLangJson = JSON.stringify(langPayload).replace(/<\//g, "<\\/");
+      const tocBlock = en.tocHtml
+        ? `<nav id="toc-wrap" aria-label="Table of Contents" class="mb-8 p-5 rounded-2xl bg-slate-900/80 border border-white/10"><p class="text-xs font-bold uppercase tracking-wider text-emerald-300 mb-3">In This Article</p><div id="article-toc">${en.tocHtml}</div></nav>`
+        : `<nav id="toc-wrap" aria-label="Table of Contents" class="hidden mb-8 p-5 rounded-2xl bg-slate-900/80 border border-white/10"><p class="text-xs font-bold uppercase tracking-wider text-emerald-300 mb-3">In This Article</p><div id="article-toc"></div></nav>`;
+
+      return `<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${esc(titleEn)} | EraShift ${esc(sec.name)}</title>
+  <meta name="description" content="${esc(metaDesc)}" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <link rel="canonical" href="${url}" />
+  <link rel="alternate" type="application/rss+xml" title="EraShift RSS Feed" href="${DOMAIN}/rss.xml" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#030712" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="EraShift" />
+  <meta property="og:title" content="${esc(titleEn)}" />
+  <meta property="og:description" content="${esc(metaDesc)}" />
+  <meta property="og:url" content="${url}" />
+  <meta property="og:image" content="${DOMAIN}/assets/og-card.svg" />
+  <meta property="article:published_time" content="${postObj.date}" />
+  <meta property="article:section" content="${esc(sec.name)}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="${esc(titleEn)}" />
+  <meta name="twitter:description" content="${esc(metaDesc)}" />
+  <meta name="twitter:image" content="${DOMAIN}/assets/og-card.svg" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=${GA4_ID}"><\/script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', '${GA4_ID}');
+  <\/script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_PUB}" crossorigin="anonymous"><\/script>
+  <script type="application/ld+json">${JSON.stringify(articleLd).replace(/<\//g, "<\\/")}<\/script>
+  <script type="application/ld+json">${JSON.stringify(breadcrumbLd).replace(/<\//g, "<\\/")}<\/script>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { background: radial-gradient(circle at top, #0f172a 0%, #030712 60%); color: #e2e8f0; font-family: 'Inter', 'Noto Sans Devanagari', sans-serif; }
+    .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; }
+    [dir="rtl"] body, [dir="rtl"] #article-content, [dir="rtl"] #article-title { font-family: 'Noto Nastaliq Urdu', 'Inter', serif; line-height: 2.2; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30">
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-slate-950/85 border-b border-white/10">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="/" class="flex items-center gap-2.5 text-white font-display font-bold text-lg tracking-wide">
+        <span class="w-8 h-8 rounded-full bg-gradient-to-tr from-violet-600 to-amber-400 flex items-center justify-center text-xs shadow">ES</span>
+        <span>EraShift</span>
+      </a>
+      <nav class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-300">
+        <a href="/" class="px-2.5 py-1 rounded-full hover:bg-white/10">Home</a>
+        <a href="${sec.page}" class="px-2.5 py-1 rounded-full bg-violet-500/20 text-amber-200 border border-violet-400/40 font-semibold">${esc(sec.name)}</a>
+        <a href="/healthy-lifestyle.html" class="px-2.5 py-1 rounded-full hover:bg-white/10">Healthy Lifestyle</a>
+        <a href="/daily-updates.html" class="px-2.5 py-1 rounded-full hover:bg-white/10">Daily Updates</a>
+        <a href="/trending.html" class="px-2.5 py-1 rounded-full hover:bg-white/10">Trending</a>
+      </nav>
+      <div class="flex items-center gap-1 bg-slate-900/90 p-1 rounded-full border border-white/10">
+        <button data-set-lang="en" class="art-lang-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-violet-600 to-amber-500 text-white">EN</button>
+        <button data-set-lang="hi" class="art-lang-btn px-2.5 py-1 rounded-full text-xs font-semibold text-slate-300 hover:text-white">हिन्दी</button>
+        <button data-set-lang="ur" class="art-lang-btn px-2.5 py-1 rounded-full text-xs font-semibold text-slate-300 hover:text-white">اردو</button>
+      </div>
+    </div>
+  </header>
+  <main class="max-w-4xl mx-auto px-4 py-8 sm:py-12">
+    <nav aria-label="Breadcrumb" class="text-xs text-slate-400 mb-5 flex flex-wrap items-center gap-1.5">
+      <a href="/" class="hover:text-white">Home</a><span>/</span>
+      <a href="${sec.page}" class="hover:text-amber-200">${esc(sec.name)}</a><span>/</span>
+      <span id="crumb-cat" class="text-amber-200">${esc(postObj.tag.en)}</span>
+    </nav>
+    <article class="rounded-3xl bg-slate-950/80 border border-white/10 p-6 sm:p-10 shadow-2xl">
+      <div class="flex flex-wrap items-center gap-2 text-xs mb-4">
+        <span id="article-tag" class="px-3 py-1 rounded-full bg-violet-500/20 text-violet-200 border border-violet-400/40 font-bold">${esc(postObj.tag.en)}</span>
+        <span class="px-3 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10">📅 ${postObj.date}</span>
+        <span class="px-3 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10">📖 ${words} words • ${readMins} min read</span>
+      </div>
+      <h1 id="article-title" class="font-display text-2xl sm:text-4xl font-bold text-white leading-tight mb-4">${esc(titleEn)}</h1>
+      <p id="article-summary" class="text-base sm:text-lg text-slate-300 leading-relaxed mb-6">${esc(postObj.summary.en)}</p>
+      <div class="flex flex-wrap items-center gap-2 mb-6 pb-6 border-b border-white/10">
+        <a href="https://wa.me/?text=${encodeURIComponent(titleEn + " " + url)}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/40 text-emerald-200 text-xs font-semibold">Share on WhatsApp</a>
+        <a href="https://x.com/intent/tweet?text=${encodeURIComponent(titleEn)}&url=${encodeURIComponent(url)}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 text-xs font-semibold">Share on X</a>
+        <button id="copy-link-btn" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs font-semibold">Copy Link</button>
+      </div>
+      ${tocBlock}
+      <div id="article-content" class="max-w-none text-base">${en.html}</div>
+      <div class="mt-10 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+        <a href="${sec.page}" class="px-4 py-2 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-amber-200 font-semibold">← More in ${esc(sec.name)}</a>
+        <a href="/" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200">EraShift Home</a>
+      </div>
+    </article>
+  </main>
+  <footer class="border-t border-white/10 py-8 mt-10 text-center text-xs text-slate-400">
+    <div class="max-w-4xl mx-auto px-4 flex flex-wrap items-center justify-center gap-4">
+      <span>© 2026 EraShift (www.erashift.surf)</span>
+      <a href="/about.html" class="hover:text-white">About</a>
+      <a href="/contact.html" class="hover:text-white">Contact</a>
+      <a href="/privacy-policy.html" class="hover:text-white">Privacy Policy</a>
+      <a href="/disclaimer.html" class="hover:text-white">Disclaimer</a>
+      <a href="/rss.xml" class="hover:text-white">RSS Feed</a>
+    </div>
+  </footer>
+  <script>
+    const LANG_DATA = ${safeLangJson};
+    function applyArticleLang(lang) {
+      const d = LANG_DATA[lang] || LANG_DATA.en;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.getElementById("article-title").textContent = d.title;
+      document.getElementById("article-tag").textContent = d.tag;
+      document.getElementById("crumb-cat").textContent = d.tag;
+      document.getElementById("article-summary").textContent = d.summary;
+      document.getElementById("article-content").innerHTML = d.html;
+      const tocWrap = document.getElementById("toc-wrap");
+      const tocEl = document.getElementById("article-toc");
+      if (d.toc) { tocEl.innerHTML = d.toc; tocWrap.classList.remove("hidden"); } else { tocWrap.classList.add("hidden"); }
+      document.title = d.title + " | EraShift ${esc(sec.name)}";
+      document.querySelectorAll(".art-lang-btn").forEach(btn => {
+        const active = btn.dataset.setLang === lang;
+        btn.className = active
+          ? "art-lang-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-violet-600 to-amber-500 text-white"
+          : "art-lang-btn px-2.5 py-1 rounded-full text-xs font-semibold text-slate-300 hover:text-white";
+      });
+      try { localStorage.setItem("erashift_lang", lang); } catch (e) {}
+    }
+    document.querySelectorAll(".art-lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyArticleLang(btn.dataset.setLang));
+    });
+    document.getElementById("copy-link-btn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        document.getElementById("copy-link-btn").textContent = "Copied!";
+        setTimeout(() => document.getElementById("copy-link-btn").textContent = "Copy Link", 2000);
+      } catch (e) {}
+    });
+  <\/script>
+</body>
+</html>`;
     }
 
     document.getElementById("pg-form").addEventListener("submit", function(e) {
@@ -101,9 +395,11 @@
       const bEn = splitParas(document.getElementById("pg-body-en").value);
       const bHiRaw = splitParas(document.getElementById("pg-body-hi").value);
       const bUrRaw = splitParas(document.getElementById("pg-body-ur").value);
+      const slug = slugify(tEn);
 
       const postObj = {
         id: "custom-" + sec + "-" + Date.now(),
+        slug: slug,
         section: sec,
         date: date,
         tag: { en: tag, hi: tag, ur: tag },
@@ -116,19 +412,54 @@
         }
       };
 
-      const out = JSON.stringify(postObj, null, 2) + ",";
-      document.getElementById("pg-output").textContent = out;
+      const url = `${DOMAIN}/articles/${sec}/${slug}.html`;
+      lastGeneratedFilename = `${slug}.html`;
+      lastGeneratedHtml = buildStandaloneSeoHtml(postObj, slug);
+
+      document.getElementById("pg-seo-path").textContent = `articles/${sec}/${slug}.html`;
+      document.getElementById("pg-output").textContent = JSON.stringify(postObj, null, 2) + ",";
+      document.getElementById("pg-sm-output").textContent =
+        `  <url><loc>${url}</loc><lastmod>${date}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`;
+      document.getElementById("pg-rss-output").textContent =
+`    <item>
+      <title>${esc(tEn)}</title>
+      <link>${url}</link>
+      <guid isPermaLink="true">${url}</guid>
+      <category>${esc(tag)}</category>
+      <description>${esc(sumEn)}</description>
+      <pubDate>${new Date(date + "T06:00:00Z").toUTCString()}</pubDate>
+    </item>`;
+
       document.getElementById("pg-output-wrap").classList.remove("hidden");
       document.getElementById("pg-output-wrap").scrollIntoView({ behavior: "smooth" });
     });
 
-    document.getElementById("pg-copy-btn").addEventListener("click", function() {
-      const txt = document.getElementById("pg-output").textContent;
-      navigator.clipboard.writeText(txt).then(() => {
-        this.textContent = "✅ Copied!";
-        setTimeout(() => { this.textContent = "Copy JSON"; }, 2000);
-      });
+    document.getElementById("pg-download-html-btn").addEventListener("click", function() {
+      if (!lastGeneratedHtml) return;
+      const blob = new Blob([lastGeneratedHtml], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = lastGeneratedFilename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      this.textContent = "✅ Downloaded!";
+      setTimeout(() => { this.textContent = "⬇ Download SEO Article HTML"; }, 2200);
     });
+
+    function wireCopy(btnId, srcId, defaultLabel) {
+      document.getElementById(btnId).addEventListener("click", function() {
+        const txt = document.getElementById(srcId).textContent;
+        navigator.clipboard.writeText(txt).then(() => {
+          this.textContent = "✅ Copied!";
+          setTimeout(() => { this.textContent = defaultLabel; }, 2000);
+        });
+      });
+    }
+    wireCopy("pg-copy-btn", "pg-output", "Copy JSON");
+    wireCopy("pg-copy-sm-btn", "pg-sm-output", "Copy Sitemap Line");
+    wireCopy("pg-copy-rss-btn", "pg-rss-output", "Copy RSS Item");
   </script>
 </body>
 </html>
