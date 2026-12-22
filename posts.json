@@ -1,36 +1,40 @@
-[
-  {
-    "id": "custom-welcome-daily-1",
-    "section": "daily",
-    "date": "2026-12-22",
-    "tag": {
-      "en": "Editor's Note",
-      "hi": "संपादक की ओर से",
-      "ur": "ایڈیٹر کا پیغام"
-    },
-    "title": {
-      "en": "Welcome to EraShift Daily Updates — Your Own Publishing Feed",
-      "hi": "EraShift दैनिक अपडेट में आपका स्वागत है",
-      "ur": "EraShift یومیہ اپ ڈیٹس میں خوش آمدید"
-    },
-    "summary": {
-      "en": "You can now publish your own daily news and articles right at the top of EraShift by editing only posts.json—no coding needed.",
-      "hi": "अब आप बिना कोडिंग के सिर्फ़ posts.json में अपनी रोज़ाना की ख़बरें जोड़ सकते हैं।",
-      "ur": "اب آپ بغیر کوڈنگ کے صرف posts.json میں اپنی روزانہ کی خبریں شامل کر سکتے ہیں۔"
-    },
-    "body": {
-      "en": [
-        "Every post you add to posts.json automatically appears at the very top of its chosen section on www.erashift.surf.",
-        "Open post-generator.html in your browser, fill out your headline and story in English, Hindi, or Urdu, copy the generated block, and paste it inside posts.json on GitHub."
-      ],
-      "hi": [
-        "आप posts.json में जो भी नया लेख जोड़ेंगे, वह अपने-आप चुने गए सेक्शन में सबसे ऊपर दिखाई देगा।",
-        "बस post-generator.html खोलें, अपना शीर्षक और लेख भरें, कॉपी करें और GitHub पर posts.json में पेस्ट कर दें।"
-      ],
-      "ur": [
-        "آپ posts.json میں جو بھی نئی خبر شامل کریں گے وہ خودکار طور پر منتخب سیکشن میں سب سے اوپر دکھائی دے گی۔",
-        "بس post-generator.html کھولیں، اپنا عنوان اور مضمون لکھیں، کاپی کریں اور GitHub پر posts.json میں پیسٹ کر دیں۔"
-      ]
-    }
+{
+  "id": "custom-daily-1797924670810",
+  "section": "daily",
+  "date": "2026-12-22",
+  "tag": {
+    "en": "Breaking Update",
+    "hi": "Breaking Update",
+    "ur": "Breaking Update"
+  },
+  "title": {
+    "en": "₹10,000 Direct to Your Bank Today! PM Modi Launches CM Kamal Yojana in Varanasi — Check If You’re on the List",
+    "hi": "खुशखबरी! आज सीधे खातों में आएंगे ₹10,000! वाराणसी से PM मोदी ने शुरू की 'CM कमल योजना' — तुरंत ऐसे चेक करें अपना नाम",
+    "ur": "₹10,000 Direct to Your Bank Today! PM Modi Launches CM Kamal Yojana in Varanasi — Check If You’re on the List"
+  },
+  "summary": {
+    "en": "Three days ahead of schedule, crores of UP women are set to receive their first installment today. Plus: How to unlock up to ₹10 lakh in interest-free business loans!",
+    "hi": "Three days ahead of schedule, crores of UP women are set to receive their first installment today. Plus: How to unlock up to ₹10 lakh in interest-free business loans!",
+    "ur": "Three days ahead of schedule, crores of UP women are set to receive their first installment today. Plus: How to unlock up to ₹10 lakh in interest-free business loans!"
+  },
+  "body": {
+    "en": [
+      "Varanasi / Lucknow: The wait is finally over for crores of women across Uttar Pradesh! In a surprise move three days ahead of the earlier December 25 timeline, Prime Minister Narendra Modi is releasing the first installment of ₹10,000 under the Mukhyamantri Karmasheel Aatmanirbhar Mahila Labh Yojana (CM Kamal Yojana) today, December 22, 2026, from Sampurnanand Sanskrit University in Varanasi.",
+      "The scheme has triggered an unprecedented wave of excitement across the state, crossing 2.79 crore registrations by last evening—with over 2 lakh women applying in just a single hour.",
+      "What You Get Under CM Kamal Yojana:₹20,000 Free Grant:\n Eligible women aged 18–60 receive ₹20,000 directly into their Aadhaar-linked bank accounts in two equal installments of ₹10,000. This is a grant and does not need to be repaid.   Zero-Interest Business Loans: Beyond the grant, beneficiaries can opt for collateral-free, interest-free loans starting at ₹5 lakh—and scaling up to ₹10 lakh upon repayment—to launch or expand their businesses.   Free Skill Training: Women also get access to free training in fields like tailoring, dairy, food processing, and branding.",
+      "Quick Check: The money is transferred strictly via Direct Benefit Transfer (DBT). Make sure your bank account is Aadhaar-seeded, and check your status only on the official portal (cmkamal.up.gov.in) to stay safe from fake websites."
+    ],
+    "hi": [
+      "Varanasi / Lucknow: The wait is finally over for crores of women across Uttar Pradesh! In a surprise move three days ahead of the earlier December 25 timeline, Prime Minister Narendra Modi is releasing the first installment of ₹10,000 under the Mukhyamantri Karmasheel Aatmanirbhar Mahila Labh Yojana (CM Kamal Yojana) today, December 22, 2026, from Sampurnanand Sanskrit University in Varanasi.",
+      "The scheme has triggered an unprecedented wave of excitement across the state, crossing 2.79 crore registrations by last evening—with over 2 lakh women applying in just a single hour.",
+      "What You Get Under CM Kamal Yojana:₹20,000 Free Grant:\n Eligible women aged 18–60 receive ₹20,000 directly into their Aadhaar-linked bank accounts in two equal installments of ₹10,000. This is a grant and does not need to be repaid.   Zero-Interest Business Loans: Beyond the grant, beneficiaries can opt for collateral-free, interest-free loans starting at ₹5 lakh—and scaling up to ₹10 lakh upon repayment—to launch or expand their businesses.   Free Skill Training: Women also get access to free training in fields like tailoring, dairy, food processing, and branding.",
+      "Quick Check: The money is transferred strictly via Direct Benefit Transfer (DBT). Make sure your bank account is Aadhaar-seeded, and check your status only on the official portal (cmkamal.up.gov.in) to stay safe from fake websites."
+    ],
+    "ur": [
+      "Varanasi / Lucknow: The wait is finally over for crores of women across Uttar Pradesh! In a surprise move three days ahead of the earlier December 25 timeline, Prime Minister Narendra Modi is releasing the first installment of ₹10,000 under the Mukhyamantri Karmasheel Aatmanirbhar Mahila Labh Yojana (CM Kamal Yojana) today, December 22, 2026, from Sampurnanand Sanskrit University in Varanasi.",
+      "The scheme has triggered an unprecedented wave of excitement across the state, crossing 2.79 crore registrations by last evening—with over 2 lakh women applying in just a single hour.",
+      "What You Get Under CM Kamal Yojana:₹20,000 Free Grant:\n Eligible women aged 18–60 receive ₹20,000 directly into their Aadhaar-linked bank accounts in two equal installments of ₹10,000. This is a grant and does not need to be repaid.   Zero-Interest Business Loans: Beyond the grant, beneficiaries can opt for collateral-free, interest-free loans starting at ₹5 lakh—and scaling up to ₹10 lakh upon repayment—to launch or expand their businesses.   Free Skill Training: Women also get access to free training in fields like tailoring, dairy, food processing, and branding.",
+      "Quick Check: The money is transferred strictly via Direct Benefit Transfer (DBT). Make sure your bank account is Aadhaar-seeded, and check your status only on the official portal (cmkamal.up.gov.in) to stay safe from fake websites."
+    ]
   }
-]
+},
