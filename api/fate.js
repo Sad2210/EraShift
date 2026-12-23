@@ -86,6 +86,14 @@ module.exports = async function handler(req, res) {
     if (!readingText || readingText.length < 80) {
       return res.status(200).json({ ok: false, source: "fallback_needed" });
     }
+    // Guarantee target script for Hindi & Urdu (fallback if AI replied in English)
+    if (lang === "hi") {
+      const devCount = (readingText.match(/[\u0900-\u097F]/g) || []).length;
+      if (devCount < 40) return res.status(200).json({ ok: false, source: "fallback_needed", reason: "wrong_script" });
+    } else if (lang === "ur") {
+      const urCount = (readingText.match(/[\u0600-\u06FF]/g) || []).length;
+      if (urCount < 40) return res.status(200).json({ ok: false, source: "fallback_needed", reason: "wrong_script" });
+    }
 
     return res.status(200).json({
       ok: true,
