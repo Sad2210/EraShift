@@ -11,7 +11,8 @@ const PAGE_FILES = {
   daily: "daily-updates.html",
   forex: "forex.html",
   trending: "trending.html",
-  health: "healthy-lifestyle.html"
+  health: "healthy-lifestyle.html",
+  fate: "know-your-fate.html"
 };
 
 /* ============================================================================
