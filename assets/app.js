@@ -23,7 +23,7 @@ const UI = {
     tagline: "Beyond Time. Across Worlds. Through Knowledge.",
     heroBadge: "Live Cosmic Observatory • 3 Languages",
     heroDesc: "Step through gravitational portals into Artificial Intelligence, A–Z World History, Psychology, Cricket, Crypto, Trivia, Global News, and an interactive arcade.",
-    exploreBtn: "Explore Portals",
+    exploreBtn: "✨ Know Your Fate",
     playBtn: "Play Singularity Drift",
     cosmicEventBtn: "Trigger Cosmic Event",
     cosmicStatus: {
@@ -142,6 +142,7 @@ const UI = {
       forex: "Forex News",
       trending: "Trending",
       health: "Healthy Lifestyle",
+      fate: "Know Your Fate",
       game: "Game"
     }
   },
@@ -149,7 +150,7 @@ const UI = {
     tagline: "समय से परे। विश्व के पार। ज्ञान के साथ।",
     heroBadge: "लाइव कॉस्मिक ऑब्ज़र्वेटरी • 3 भाषाएँ",
     heroDesc: "ब्लैक होल पोर्टल के माध्यम से आर्टिफिशियल इंटेलिजेंस, A–Z देश इतिहास, मनोविज्ञान, क्रिकेट, क्रिप्टो, ट्रिविया, विश्व समाचार और अंतरिक्ष गेम की दुनिया में प्रवेश करें।",
-    exploreBtn: "पोर्टल देखें",
+    exploreBtn: "✨ अपना भाग्य जानें",
     playBtn: "सिंगुलैरिटी ड्रिफ्ट खेलें",
     cosmicEventBtn: "कॉस्मिक घटना चलाएँ",
     cosmicStatus: {
@@ -268,6 +269,7 @@ const UI = {
       forex: "फ़ॉरेक्स समाचार",
       trending: "ट्रेंडिंग",
       health: "स्वस्थ जीवनशैली",
+      fate: "भाग्य जानें",
       game: "गेम"
     }
   },
@@ -275,7 +277,7 @@ const UI = {
     tagline: "وقت سے پرے۔ جہانوں کے پار۔ علم کے ساتھ۔",
     heroBadge: "لائیو کائناتی رصد گاہ • 3 زبانیں",
     heroDesc: "بلیک ہول پورٹل کے ذریعے مصنوعی ذہانت، A تا Z ممالک کی تاریخ، نفسیات، کرکٹ، کرپٹو، دلچسپ معلومات، عالمی خبریں اور خلائی گیم کی دنیا میں داخل ہوں۔",
-    exploreBtn: "پورٹلز دیکھیں",
+    exploreBtn: "✨ اپنا نصیب جانیں",
     playBtn: "سنگولیرٹی ڈرفٹ کھیلیں",
     cosmicEventBtn: "کائناتی واقعہ چلائیں",
     cosmicStatus: {
@@ -394,6 +396,7 @@ const UI = {
       forex: "فاریکس خبریں",
       trending: "ٹرینڈنگ",
       health: "صحت مند طرز زندگی",
+      fate: "نصیب جانیں",
       game: "گیم"
     }
   }
@@ -482,6 +485,18 @@ const SECTIONS = [
       en: "Key global developments from December 2026 across climate, UN & geopolitics.",
       hi: "दिसंबर 2026 की प्रमुख अंतरराष्ट्रीय खबरें और वैश्विक घटनाक्रम।",
       ur: "دسمبر 2026 کی اہم عالمی خبریں، ماحولیات اور بین الاقوامی حالات۔"
+    }
+  },
+    {
+    id: "fate",
+    accent: "from-amber-400 via-violet-500 to-cyan-400",
+    border: "hover:border-amber-400/60",
+    icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>`,
+    title: { en: "Know Your Fate", hi: "अपना भाग्य जानें", ur: "اپنا نصیب جانیں" },
+    desc: {
+      en: "AI Palmistry, Birth Sky Astronomy, Zodiac, Vedic Rashi & Numerology reading.",
+      hi: "AI हस्तरेखा, जन्म-आकाश खगोल विज्ञान, राशि और अंकशास्त्र का व्यक्तिगत विश्लेषण।",
+      ur: "AI دست شناسی، فلکیات، برج اور اعداد کا مکمل تجزیہ۔"
     }
   },
   {
@@ -4790,7 +4805,7 @@ function bindPageEvents() {
   const exploreBtn = document.getElementById("hero-explore-btn");
   if (exploreBtn) {
     exploreBtn.addEventListener("click", () => {
-      document.getElementById("portals-grid").scrollIntoView({ behavior: "smooth" });
+      openBlackHolePortal("fate");
     });
   }
   const heroGameBtn = document.getElementById("hero-game-btn");
