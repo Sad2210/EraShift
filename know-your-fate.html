@@ -213,6 +213,7 @@
             <a id="fate-share-wa" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/40 text-emerald-200 text-xs font-semibold">Share WhatsApp</a>
             <a id="fate-share-x" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 text-xs font-semibold">Share on X</a>
             <button id="fate-copy-btn" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs font-semibold">Copy Reading</button>
+            <button id="fate-download-card-btn" class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-500 to-violet-600 hover:brightness-110 text-white text-xs font-bold shadow">⬇ Download Destiny Card</button>
           </div>
         </div>
 
@@ -288,6 +289,7 @@
         shareWa: "Share WhatsApp",
         shareX: "Share on X",
         copyBtn: "Copy Reading",
+        dlCard: "⬇ Download Destiny Card",
         cards: ["Sun Sign", "Vedic Rashi", "Ruling Planet", "Life Path", "Birth Moon", "Lucky Color"],
         dir: "ltr"
       },
@@ -313,6 +315,7 @@
         shareWa: "व्हाट्सऐप पर शेयर करें",
         shareX: "X पर शेयर करें",
         copyBtn: "कॉपी करें",
+        dlCard: "⬇ डेस्टिनी कार्ड डाउनलोड",
         cards: ["सूर्य राशि", "वैदिक राशि", "ग्रह स्वामी", "लाइफ़ पाथ", "जन्म चंद्रमा", "शुभ रंग"],
         dir: "ltr"
       },
@@ -338,6 +341,7 @@
         shareWa: "واٹس ایپ شیئر",
         shareX: "X پر شیئر کریں",
         copyBtn: "کاپی کریں",
+        dlCard: "⬇ ڈیسٹنی کارڈ ڈاؤن لوڈ",
         cards: ["شمسی برج", "ویدک راشی", "حاکم سیارہ", "لائف پاتھ", "پیدائش کا چاند", "موافق رنگ"],
         dir: "rtl"
       }
@@ -392,6 +396,7 @@
       setText("fate-share-wa", t.shareWa);
       setText("fate-share-x", t.shareX);
       setText("fate-copy-btn", t.copyBtn);
+      setText("fate-download-card-btn", t.dlCard);
       syncPalmDropdownLanguage(lang);
 
       document.querySelectorAll(".fate-lang-btn").forEach(btn => {
@@ -893,6 +898,239 @@ ${question ? `Regarding your question ("${question}"): clarity will come from ta
         setTimeout(() => { this.textContent = "Copy Reading"; }, 2000);
       } catch (e) {}
     });
+
+    // Downloadable 1080x1350 Cosmic Destiny Card (PNG) for Instagram/WhatsApp Status
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+      const words = String(text || "").split(/\s+/);
+      let line = "";
+      let linesDrawn = 0;
+      for (let i = 0; i < words.length; i++) {
+        const test = line ? line + " " + words[i] : words[i];
+        if (ctx.measureText(test).width > maxWidth && line) {
+          ctx.fillText(line, x, y + linesDrawn * lineHeight);
+          linesDrawn++;
+          line = words[i];
+          if (maxLines && linesDrawn >= maxLines - 1) {
+            ctx.fillText(line + (i < words.length - 1 ? "..." : ""), x, y + linesDrawn * lineHeight);
+            return y + (linesDrawn + 1) * lineHeight;
+          }
+        } else {
+          line = test;
+        }
+      }
+      if (line) {
+        ctx.fillText(line, x, y + linesDrawn * lineHeight);
+        linesDrawn++;
+      }
+      return y + linesDrawn * lineHeight;
+    }
+
+    function generateDestinyCardPNG() {
+      if (!lastReadingContext) return;
+      const lc = lastReadingContext;
+      const lang = currentLang || "en";
+      const t = UI_TEXT[lang] || UI_TEXT.en;
+      const W = 1080, H = 1350;
+      const cv = document.createElement("canvas");
+      cv.width = W;
+      cv.height = H;
+      const ctx = cv.getContext("2d");
+
+      // Background cosmic gradient
+      const bg = ctx.createRadialGradient(W * 0.5, H * 0.25, 80, W * 0.5, H * 0.5, H * 0.85);
+      bg.addColorStop(0, "#312e81");
+      bg.addColorStop(0.42, "#0f172a");
+      bg.addColorStop(1, "#020617");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Soft nebula glows
+      const g1 = ctx.createRadialGradient(220, 320, 20, 220, 320, 380);
+      g1.addColorStop(0, "rgba(139,92,246,0.32)");
+      g1.addColorStop(1, "rgba(139,92,246,0)");
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, W, H);
+
+      const g2 = ctx.createRadialGradient(880, 960, 20, 880, 960, 400);
+      g2.addColorStop(0, "rgba(245,158,11,0.22)");
+      g2.addColorStop(1, "rgba(245,158,11,0)");
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, 0, W, H);
+
+      // Starfield
+      for (let i = 0; i < 160; i++) {
+        const sx = Math.random() * W;
+        const sy = Math.random() * H;
+        const sr = Math.random() * 2.1 + 0.4;
+        ctx.fillStyle = `rgba(255,255,255,${(Math.random() * 0.65 + 0.2).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Outer luminous border
+      drawRoundRect(ctx, 42, 42, W - 84, H - 84, 44);
+      const bGrad = ctx.createLinearGradient(0, 0, W, H);
+      bGrad.addColorStop(0, "rgba(251,191,36,0.85)");
+      bGrad.addColorStop(0.5, "rgba(139,92,246,0.85)");
+      bGrad.addColorStop(1, "rgba(34,211,238,0.85)");
+      ctx.strokeStyle = bGrad;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      // Header pill
+      ctx.textAlign = "center";
+      drawRoundRect(ctx, W / 2 - 220, 96, 440, 54, 27);
+      ctx.fillStyle = "rgba(245,158,11,0.16)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(251,191,36,0.5)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "bold 24px 'Space Grotesk', 'Inter', sans-serif";
+      ctx.fillText("✦ ERASHIFT • DESTINY CARD", W / 2, 132);
+
+      // Name & Zodiac Title
+      const displayName = (lc.name || "Cosmic Seeker").toUpperCase();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 62px 'Space Grotesk', 'Noto Sans Devanagari', 'Inter', sans-serif";
+      wrapCanvasText(ctx, displayName, W / 2, 238, W - 180, 70, 2);
+
+      ctx.fillStyle = "#c4b5fd";
+      ctx.font = "bold 36px 'Space Grotesk', 'Noto Sans Devanagari', 'Inter', sans-serif";
+      ctx.fillText(`${lc.z.sign}  •  ${lc.z.rashi}`, W / 2, 308);
+
+      if (lc.dob) {
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "24px 'Inter', sans-serif";
+        ctx.fillText(`${lc.dob}${lc.birthPlace ? " • " + lc.birthPlace : ""}`, W / 2, 354);
+      }
+
+      // 2x3 Cosmic Stats Grid
+      const gridItems = [
+        [t.cards[2], lc.z.planet, "#67e8f9"],
+        [t.cards[3], `#${lc.lifePath}`, "#6ee7b7"],
+        [t.cards[4], lc.moonPhase.split(" (")[0], "#93c5fd"],
+        [t.cards[5], lc.z.color, "#fda4af"],
+        [lang === "hi" ? "शुभ दिन" : lang === "ur" ? "بہتر دن" : "Power Day", lc.z.day, "#fde68a"],
+        [lang === "hi" ? "तत्व" : lang === "ur" ? "عنصر" : "Element", lc.z.element, "#d8b4fe"]
+      ];
+
+      const cardW = 440, cardH = 118, gapX = 36, gapY = 26;
+      const startX = (W - (cardW * 2 + gapX)) / 2;
+      const startY = 408;
+
+      gridItems.forEach(([label, val, color], i) => {
+        const col = i % 2;
+        const row = Math.floor(i / 2);
+        const cx = startX + col * (cardW + gapX);
+        const cy = startY + row * (cardH + gapY);
+        drawRoundRect(ctx, cx, cy, cardW, cardH, 24);
+        ctx.fillStyle = "rgba(15,23,42,0.78)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.12)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "bold 20px 'Inter', 'Noto Sans Devanagari', sans-serif";
+        ctx.fillText(label.toUpperCase(), cx + cardW / 2, cy + 42);
+
+        ctx.fillStyle = color;
+        ctx.font = "bold 30px 'Space Grotesk', 'Noto Sans Devanagari', 'Inter', sans-serif";
+        wrapCanvasText(ctx, val, cx + cardW / 2, cy + 86, cardW - 36, 34, 1);
+      });
+
+      // Palmistry Lines Box
+      const px = 82, py = 840, pw = W - 164, ph = 240;
+      drawRoundRect(ctx, px, py, pw, ph, 28);
+      ctx.fillStyle = "rgba(2,6,23,0.72)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(34,211,238,0.4)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#67e8f9";
+      ctx.font = "bold 24px 'Space Grotesk', 'Noto Sans Devanagari', 'Inter', sans-serif";
+      const palmTitle = lang === "hi" ? "✋ हस्तरेखा संकेत" : lang === "ur" ? "✋ دست شناسی کے اشارے" : "✋ PALMISTRY SIGNATURE";
+      ctx.fillText(palmTitle, px + 34, py + 46);
+
+      const palmRows = [
+        ["● Heart", document.getElementById("p-heart").value, "#fb7185"],
+        ["● Head",  document.getElementById("p-head").value,  "#22d3ee"],
+        ["● Life",  document.getElementById("p-life").value,  "#34d399"],
+        ["● Fate",  document.getElementById("p-fate").value,  "#fbbf24"]
+      ];
+      palmRows.forEach(([k, v, col], idx) => {
+        const ry = py + 92 + idx * 38;
+        ctx.fillStyle = col;
+        ctx.font = "bold 22px 'Inter', sans-serif";
+        ctx.fillText(k + ":", px + 34, ry);
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "22px 'Inter', 'Noto Sans Devanagari', sans-serif";
+        const shortV = String(v).split(" (")[0];
+        wrapCanvasText(ctx, shortV, px + 148, ry, pw - 180, 26, 1);
+      });
+
+      // Short Cosmic Motto
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "italic 25px 'Inter', 'Noto Sans Devanagari', sans-serif";
+      const motto = lang === "hi"
+        ? "तैयारी और जिज्ञासा जहाँ मिलती हैं, वहीं भाग्य चमकता है।"
+        : lang === "ur"
+        ? "جہاں تیاری اور تجسس ملتے ہیں، وہیں نصیب چمکتا ہے۔"
+        : "Where steady preparation meets curiosity, destiny follows.";
+      ctx.fillText(motto, W / 2, 1146);
+
+      // Footer Branding Watermark
+      drawRoundRect(ctx, W / 2 - 290, 1192, 580, 68, 34);
+      const fGrad = ctx.createLinearGradient(W / 2 - 290, 1192, W / 2 + 290, 1260);
+      fGrad.addColorStop(0, "rgba(124,58,237,0.85)");
+      fGrad.addColorStop(1, "rgba(217,119,6,0.85)");
+      ctx.fillStyle = fGrad;
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 28px 'Space Grotesk', 'Inter', sans-serif";
+      ctx.fillText("www.erashift.surf", W / 2, 1236);
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "18px 'Inter', sans-serif";
+      ctx.fillText("AI Palmistry • Astronomy • Vedic & Western Astrology", W / 2, 1292);
+
+      // Trigger download
+      const safeSlug = (lc.name || "cosmic").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "destiny";
+      const a = document.createElement("a");
+      a.download = `erashift-destiny-${safeSlug}.png`;
+      a.href = cv.toDataURL("image/png");
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      const btn = document.getElementById("fate-download-card-btn");
+      if (btn) {
+        const oldTxt = btn.textContent;
+        btn.textContent = "✅ Saved PNG!";
+        setTimeout(() => { btn.textContent = oldTxt; }, 2200);
+      }
+      if (typeof window.gtag === "function") {
+        window.gtag("event", "destiny_card_download", { language: lang, sign: lc.z.sign });
+      }
+    }
+
+    document.getElementById("fate-download-card-btn").addEventListener("click", generateDestinyCardPNG);
   </script>
 </body>
 </html>
