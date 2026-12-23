@@ -166,17 +166,23 @@
           </div>
         </div>
 
-        <!-- Optional local palm photo preview -->
-        <div class="flex flex-wrap items-center gap-4 pt-2">
-          <label class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-cyan-200 cursor-pointer">
-            <span>📷 Upload Palm Photo (Optional Local Preview)</span>
+        <!-- Auto Palm Photo Scanner (100% private in-browser Canvas analysis) -->
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500/20 to-violet-500/20 hover:from-cyan-500/30 hover:to-violet-500/30 border border-cyan-400/40 text-xs font-bold text-cyan-200 cursor-pointer transition-all">
+            <span>📷 Upload &amp; Auto-Scan Palm Photo</span>
             <input id="p-photo" type="file" accept="image/*" class="hidden" />
           </label>
-          <span class="text-[11px] text-slate-400">Private: image stays in your browser and is never uploaded to any server.</span>
+          <span class="text-[11px] text-slate-400">100% private: scanned locally in your browser to auto-detect Heart, Head, Life &amp; Fate lines.</span>
         </div>
-        <div id="palm-preview-wrap" class="hidden relative w-44 h-44 rounded-2xl overflow-hidden border border-cyan-400/50 shadow-lg">
-          <img id="palm-preview-img" alt="Palm preview" class="w-full h-full object-cover" />
-          <div class="scan-line absolute left-0 right-0 h-0.5 bg-cyan-300 shadow-[0_0_12px_#22d3ee]"></div>
+        <div id="palm-preview-wrap" class="hidden grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-4 items-start pt-2">
+          <div class="relative w-[220px] h-[220px] rounded-2xl overflow-hidden border border-cyan-400/50 shadow-xl bg-slate-900">
+            <img id="palm-preview-img" alt="Palm scan preview" class="w-full h-full object-cover" />
+            <canvas id="palm-overlay-canvas" width="220" height="220" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+            <div id="palm-scan-line" class="scan-line absolute left-0 right-0 h-0.5 bg-cyan-300 shadow-[0_0_14px_#22d3ee]"></div>
+          </div>
+          <div id="palm-scan-status" class="rounded-2xl bg-slate-900/85 border border-white/10 p-4 space-y-2.5 text-xs">
+            <div class="font-bold text-cyan-200">🔍 Scanning palm crease lines...</div>
+          </div>
         </div>
       </div>
 
@@ -293,14 +299,210 @@
     });
     applyLang(currentLang);
 
-    // Local Palm Photo Preview
+    // Auto Palm Photo Line Scanner (Client-side Canvas crease/edge detection)
+    let scannedPalmSummary = null;
+
+    function scanPalmImage(imgEl) {
+      const SIZE = 220;
+      const off = document.createElement("canvas");
+      off.width = SIZE;
+      off.height = SIZE;
+      const ctx = off.getContext("2d", { willReadFrequently: true });
+
+      // Cover-crop into square matching preview
+      const iw = imgEl.naturalWidth || SIZE;
+      const ih = imgEl.naturalHeight || SIZE;
+      const scale = Math.max(SIZE / iw, SIZE / ih);
+      const sw = SIZE / scale;
+      const sh = SIZE / scale;
+      const sx = (iw - sw) / 2;
+      const sy = (ih - sh) / 2;
+      ctx.drawImage(imgEl, sx, sy, sw, sh, 0, 0, SIZE, SIZE);
+
+      const data = ctx.getImageData(0, 0, SIZE, SIZE).data;
+      const gray = new Float32Array(SIZE * SIZE);
+      for (let i = 0; i < SIZE * SIZE; i++) {
+        const idx = i * 4;
+        gray[i] = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+      }
+
+      // Ridge darkness map: local mean minus pixel intensity highlights palm creases
+      const ridge = new Float32Array(SIZE * SIZE);
+      const R = 4;
+      for (let y = R; y < SIZE - R; y++) {
+        for (let x = R; x < SIZE - R; x++) {
+          let sum = 0;
+          let count = 0;
+          for (let dy = -R; dy <= R; dy += 2) {
+            for (let dx = -R; dx <= R; dx += 2) {
+              sum += gray[(y + dy) * SIZE + (x + dx)];
+              count++;
+            }
+          }
+          const localMean = sum / count;
+          const val = localMean - gray[y * SIZE + x];
+          ridge[y * SIZE + x] = val > 5 ? val : 0;
+        }
+      }
+
+      // Helper: sample best crease points inside a zone (either horizontal rows or vertical cols)
+      function analyzeZone(x0, x1, y0, y1, mode) {
+        const pts = [];
+        let strongCount = 0;
+        let total = 0;
+        let sumVal = 0;
+        const startX = Math.floor(x0 * SIZE), endX = Math.floor(x1 * SIZE);
+        const startY = Math.floor(y0 * SIZE), endY = Math.floor(y1 * SIZE);
+
+        if (mode === "horiz") {
+          for (let x = startX; x < endX; x += 3) {
+            let bestY = -1, bestV = 0;
+            for (let y = startY; y < endY; y++) {
+              const v = ridge[y * SIZE + x];
+              if (v > bestV) { bestV = v; bestY = y; }
+            }
+            total++;
+            if (bestV > 7) {
+              pts.push({ x, y: bestY, v: bestV });
+              strongCount++;
+              sumVal += bestV;
+            }
+          }
+        } else {
+          for (let y = startY; y < endY; y += 3) {
+            let bestX = -1, bestV = 0;
+            for (let x = startX; x < endX; x++) {
+              const v = ridge[y * SIZE + x];
+              if (v > bestV) { bestV = v; bestX = x; }
+            }
+            total++;
+            if (bestV > 7) {
+              pts.push({ x: bestX, y, v: bestV });
+              strongCount++;
+              sumVal += bestV;
+            }
+          }
+        }
+
+        const continuity = total ? (strongCount / total) : 0;
+        const strength = strongCount ? (sumVal / strongCount) : 0;
+        // Measure slope/curvature from first vs last third of detected points
+        let slope = 0, spread = 0;
+        if (pts.length >= 4) {
+          const third = Math.max(1, Math.floor(pts.length / 3));
+          const coord = p => (mode === "horiz" ? p.y : p.x);
+          const avgStart = pts.slice(0, third).reduce((a, p) => a + coord(p), 0) / third;
+          const avgEnd = pts.slice(-third).reduce((a, p) => a + coord(p), 0) / third;
+          slope = (avgEnd - avgStart) / SIZE;
+          const mean = pts.reduce((a, p) => a + coord(p), 0) / pts.length;
+          spread = Math.sqrt(pts.reduce((a, p) => a + Math.pow(coord(p) - mean, 2), 0) / pts.length) / SIZE;
+        }
+        return { pts, continuity, strength, slope, spread };
+      }
+
+      const heartZ = analyzeZone(0.18, 0.84, 0.22, 0.42, "horiz");
+      const headZ  = analyzeZone(0.16, 0.80, 0.40, 0.60, "horiz");
+      const lifeZ  = analyzeZone(0.14, 0.52, 0.46, 0.86, "vert");
+      const fateZ  = analyzeZone(0.40, 0.62, 0.30, 0.84, "vert");
+
+      // Map detected metrics to exact dropdown option indices
+      const heartSel = document.getElementById("p-heart");
+      const headSel  = document.getElementById("p-head");
+      const lifeSel  = document.getElementById("p-life");
+      const fateSel  = document.getElementById("p-fate");
+
+      const hIdx = heartZ.continuity > 0.65 && Math.abs(heartZ.slope) > 0.03 ? 0
+        : heartZ.strength > 14 ? 1
+        : heartZ.spread > 0.045 ? 2 : 3;
+      const hdIdx = headZ.slope > 0.025 ? 0
+        : headZ.continuity > 0.55 && Math.abs(headZ.slope) <= 0.025 ? 1
+        : headZ.spread < 0.04 ? 2 : 3;
+      const lfIdx = lifeZ.spread > 0.055 ? 0
+        : lifeZ.strength > 12 ? 1
+        : lifeZ.continuity > 0.6 ? 2 : 3;
+      const ftIdx = fateZ.strength > 12 && fateZ.continuity > 0.55 ? 0
+        : fateZ.pts.length >= 6 && fateZ.pts[0].y > SIZE * 0.42 ? 1
+        : fateZ.spread > 0.05 ? 2 : 3;
+
+      heartSel.selectedIndex = hIdx;
+      headSel.selectedIndex  = hdIdx;
+      lifeSel.selectedIndex  = lfIdx;
+      fateSel.selectedIndex  = ftIdx;
+
+      // Draw glowing traced ridge overlays on top of preview image
+      const ov = document.getElementById("palm-overlay-canvas");
+      const octx = ov.getContext("2d");
+      octx.clearRect(0, 0, SIZE, SIZE);
+
+      function drawZoneTrace(zone, color) {
+        if (!zone.pts.length) return;
+        octx.save();
+        octx.strokeStyle = color;
+        octx.fillStyle = color;
+        octx.lineWidth = 2.4;
+        octx.shadowColor = color;
+        octx.shadowBlur = 8;
+        octx.beginPath();
+        zone.pts.forEach((p, idx) => {
+          if (idx === 0) octx.moveTo(p.x, p.y);
+          else {
+            const prev = zone.pts[idx - 1];
+            const dist = Math.hypot(p.x - prev.x, p.y - prev.y);
+            if (dist < 28) octx.lineTo(p.x, p.y);
+            else octx.moveTo(p.x, p.y);
+          }
+        });
+        octx.stroke();
+        octx.restore();
+      }
+
+      drawZoneTrace(heartZ, "#fb7185"); // Rose = Heart Line
+      drawZoneTrace(headZ,  "#22d3ee"); // Cyan = Head Line
+      drawZoneTrace(lifeZ,  "#34d399"); // Emerald = Life Line
+      drawZoneTrace(fateZ,  "#fbbf24"); // Amber = Fate Line
+
+      const pct = z => Math.min(98, Math.max(42, Math.round(z.continuity * 100)));
+      scannedPalmSummary = {
+        heart: heartSel.value,
+        head: headSel.value,
+        life: lifeSel.value,
+        fate: fateSel.value
+      };
+
+      document.getElementById("palm-scan-line").classList.add("hidden");
+      document.getElementById("palm-scan-status").innerHTML = `
+        <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-white/10">
+          <span class="font-bold text-emerald-300">✅ Auto-Scan Complete (Lines Applied)</span>
+          <span class="text-[10px] text-slate-400">Local browser scan</span>
+        </div>
+        <div class="space-y-1.5 text-[11px] sm:text-xs">
+          <div class="flex items-center justify-between gap-2"><span class="text-rose-300 font-semibold">● Heart Line</span><span class="text-slate-200">${esc(heartSel.options[hIdx].text)} (${pct(heartZ)}%)</span></div>
+          <div class="flex items-center justify-between gap-2"><span class="text-cyan-300 font-semibold">● Head Line</span><span class="text-slate-200">${esc(headSel.options[hdIdx].text)} (${pct(headZ)}%)</span></div>
+          <div class="flex items-center justify-between gap-2"><span class="text-emerald-300 font-semibold">● Life Line</span><span class="text-slate-200">${esc(lifeSel.options[lfIdx].text)} (${pct(lifeZ)}%)</span></div>
+          <div class="flex items-center justify-between gap-2"><span class="text-amber-300 font-semibold">● Fate Line</span><span class="text-slate-200">${esc(fateSel.options[ftIdx].text)} (${pct(fateZ)}%)</span></div>
+        </div>
+        <p class="text-[10px] text-slate-400 pt-1">Tip: Use a clear, well-lit flat palm photo for sharper detection. You can still adjust any dropdown above before clicking Reveal.</p>
+      `;
+    }
+
     document.getElementById("p-photo").addEventListener("change", function(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        document.getElementById("palm-preview-img").src = reader.result;
-        document.getElementById("palm-preview-wrap").classList.remove("hidden");
+        const img = document.getElementById("palm-preview-img");
+        const wrap = document.getElementById("palm-preview-wrap");
+        const scanLine = document.getElementById("palm-scan-line");
+        const status = document.getElementById("palm-scan-status");
+        const ov = document.getElementById("palm-overlay-canvas");
+        ov.getContext("2d").clearRect(0, 0, ov.width, ov.height);
+        scanLine.classList.remove("hidden");
+        status.innerHTML = `<div class="font-bold text-cyan-200 animate-pulse">🔍 Scanning palm creases &amp; detecting Heart, Head, Life &amp; Fate lines...</div>`;
+        wrap.classList.remove("hidden");
+        img.onload = () => {
+          setTimeout(() => scanPalmImage(img), 900);
+        };
+        img.src = reader.result;
       };
       reader.readAsDataURL(file);
     });
