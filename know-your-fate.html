@@ -125,11 +125,11 @@
       <div class="pt-4 border-t border-white/10 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 id="lbl-palm-head" class="font-display text-base sm:text-lg font-bold text-cyan-200">✋ Palmistry Line Traits (Optional)</h2>
-          <span class="text-[11px] text-slate-400">Select what matches your dominant palm</span>
+          <span id="lbl-palm-hint" class="text-[11px] text-slate-400">Select what matches your dominant palm</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
-            <label class="block text-xs text-slate-300 mb-1 font-semibold">Heart Line</label>
+            <label id="lbl-p-heart" class="block text-xs text-slate-300 mb-1 font-semibold">Heart Line</label>
             <select id="p-heart" class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-xs text-white">
               <option value="Long & Curved (Warm, Expressive)">Long &amp; Curved (Warm)</option>
               <option value="Straight & Deep (Loyal, Steady)">Straight &amp; Deep (Loyal)</option>
@@ -138,7 +138,7 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs text-slate-300 mb-1 font-semibold">Head Line</label>
+            <label id="lbl-p-head" class="block text-xs text-slate-300 mb-1 font-semibold">Head Line</label>
             <select id="p-head" class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-xs text-white">
               <option value="Long & Sloping (Creative, Imaginative)">Long &amp; Sloping (Creative)</option>
               <option value="Straight & Crisp (Analytical, Logical)">Straight &amp; Crisp (Logical)</option>
@@ -147,7 +147,7 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs text-slate-300 mb-1 font-semibold">Life Line</label>
+            <label id="lbl-p-life" class="block text-xs text-slate-300 mb-1 font-semibold">Life Line</label>
             <select id="p-life" class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-xs text-white">
               <option value="Wide & Sweeping Arc (High Vitality)">Wide Sweeping Arc (Energetic)</option>
               <option value="Deep & Continuous (Resilient, Grounded)">Deep &amp; Continuous (Resilient)</option>
@@ -156,7 +156,7 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs text-slate-300 mb-1 font-semibold">Fate Line</label>
+            <label id="lbl-p-fate" class="block text-xs text-slate-300 mb-1 font-semibold">Fate Line</label>
             <select id="p-fate" class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-xs text-white">
               <option value="Strong & Rising (Self-Made Ambition)">Strong &amp; Rising (Self-Made)</option>
               <option value="Starting Mid-Palm (Mid-Life Breakthrough)">Starts Mid-Palm (Breakthrough)</option>
@@ -169,10 +169,10 @@
         <!-- Auto Palm Photo Scanner (100% private in-browser Canvas analysis) -->
         <div class="flex flex-wrap items-center gap-3 pt-2">
           <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500/20 to-violet-500/20 hover:from-cyan-500/30 hover:to-violet-500/30 border border-cyan-400/40 text-xs font-bold text-cyan-200 cursor-pointer transition-all">
-            <span>📷 Upload &amp; Auto-Scan Palm Photo</span>
+            <span id="lbl-upload-btn">📷 Upload &amp; Auto-Scan Palm Photo</span>
             <input id="p-photo" type="file" accept="image/*" class="hidden" />
           </label>
-          <span class="text-[11px] text-slate-400">100% private: scanned locally in your browser to auto-detect Heart, Head, Life &amp; Fate lines.</span>
+          <span id="lbl-privacy-note" class="text-[11px] text-slate-400">100% private: scanned locally in your browser to auto-detect Heart, Head, Life &amp; Fate lines.</span>
         </div>
         <div id="palm-preview-wrap" class="hidden grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-4 items-start pt-2">
           <div class="relative w-[220px] h-[220px] rounded-2xl overflow-hidden border border-cyan-400/50 shadow-xl bg-slate-900">
@@ -242,29 +242,103 @@
   </footer>
 
   <script>
+    const PALM_OPTIONS = {
+      heart: {
+        en: ["Long & Curved (Warm, Expressive)", "Straight & Deep (Loyal, Steady)", "Forked at End (Balanced, Empathetic)", "Short & Clear (Independent)"],
+        hi: ["लंबी और मुड़ी हुई (सहानुभूतिपूर्ण और भावुक)", "सीधी और गहरी (वफ़ादार और स्थिर)", "सिरे पर दो शाखाएँ (संतुलित और समझदार)", "छोटी और स्पष्ट (आत्मनिर्भर)"],
+        ur: ["لمبی اور مڑی ہوئی (مہربان اور جذباتی)", "سیدھی اور گہری (وفادار اور مستقل مزاج)", "سرے پر دو شاخیں (متوازن اور ہمدرد)", "چھوٹی اور واضح (خود مختار)"]
+      },
+      head: {
+        en: ["Long & Sloping (Creative, Imaginative)", "Straight & Crisp (Analytical, Logical)", "Joined with Life Line (Cautious, Wise)", "Separated from Life Line (Bold, Adventurous)"],
+        hi: ["लंबी और झुकी हुई (रचनात्मक और कल्पनाशील)", "सीधी और स्पष्ट (तार्किक और विश्लेषणात्मक)", "जीवन रेखा से जुड़ी (सावधान और समझदार)", "जीवन रेखा से अलग (निडर और साहसी)"],
+        ur: ["لمبی اور جھکی ہوئی (تخلیقی اور باذوق)", "سیدھی اور واضح (منطقی اور تجزیاتی)", "زندگی کی لکیر سے ملی ہوئی (محتاط اور دانا)", "زندگی کی لکیر سے الگ (بہادر اور نڈر)"]
+      },
+      life: {
+        en: ["Wide & Sweeping Arc (High Vitality)", "Deep & Continuous (Resilient, Grounded)", "Double / Sister Line (Strong Support)", "Close to Thumb (Calm, Reflective)"],
+        hi: ["चौड़ा और बड़ा घेरा (उच्च ऊर्जा और उत्साह)", "गहरी और अटूट (मज़बूत और धैर्यवान)", "दोहरी/सहायक रेखा (सुरक्षा और सहयोग)", "अंगूठे के पास (शांत और चिंतनशील)"],
+        ur: ["کشادہ اور بڑا گھیرا (بلند توانائی اور جوش)", "گہری اور مسلسل (مضبوط اور پرعزم)", "دوہری/معاون لکیر (تحفظ اور تعاون)", "انگوٹھے کے قریب (پرسکون اور متفکر)"]
+      },
+      fate: {
+        en: ["Strong & Rising (Self-Made Ambition)", "Starting Mid-Palm (Mid-Life Breakthrough)", "Multiple Branches (Multi-Talented Career)", "Faint / Free Path (Flexible Destiny)"],
+        hi: ["मज़बूत और ऊपर जाती (स्वनिर्मित सफलता)", "हथेली के बीच से शुरू (मध्य-जीवन में बड़ी प्रगति)", "कई शाखाएँ (बहुमुखी प्रतिभा और करियर)", "हल्की/मुक्त रेखा (लचीला और स्वतंत्र मार्ग)"],
+        ur: ["مضبوط اور ابھرتی ہوئی (ذاتی محنت سے کامیابی)", "ہتھیلی کے وسط سے آغاز (درمیانی عمر میں بڑی ترقی)", "کئی شاخیں (ہمہ جہت صلاحیت اور کیریئر)", "ہلکی/آزاد لکیر (لچکدار اور آزاد راستہ)"]
+      }
+    };
+
     const UI_TEXT = {
       en: {
         badge: "✦ AI Palmistry • Astronomy • Vedic & Western Astrology",
         title: "Know Your Fate",
         sub: "Enter your name, date of birth, palm line traits, or ask any life question to unlock a personalized AI Palmistry, Birth Sky Astronomy, Zodiac & Numerology reading.",
+        nameLbl: "Your Name *",
+        dobLbl: "Date of Birth",
+        timeLbl: "Birth Time (Optional)",
+        placeLbl: "Birth City / Country (Optional)",
+        palmHead: "✋ Palmistry Line Traits (Optional)",
+        palmHint: "Select what matches your dominant palm",
+        heartLbl: "Heart Line",
+        headLbl: "Head Line",
+        lifeLbl: "Life Line",
+        fateLbl: "Fate Line",
+        uploadBtn: "📷 Upload & Auto-Scan Palm Photo",
+        privacyNote: "100% private: scanned locally in your browser to auto-detect Heart, Head, Life & Fate lines.",
+        qLbl: "Ask Anything (Career, Love, Money, Study, Future...)",
         btn: "✨ Reveal My Cosmic & Palmistry Reading",
         loading: "Aligning your birth sky, palm lines & AI insights...",
+        shareWa: "Share WhatsApp",
+        shareX: "Share on X",
+        copyBtn: "Copy Reading",
+        cards: ["Sun Sign", "Vedic Rashi", "Ruling Planet", "Life Path", "Birth Moon", "Lucky Color"],
         dir: "ltr"
       },
       hi: {
         badge: "✦ AI हस्तरेखा • खगोल विज्ञान • वैदिक एवं पाश्चात्य ज्योतिष",
         title: "अपना भाग्य जानें",
         sub: "अपना नाम, जन्मतिथि, हथेली की रेखाएँ या कोई भी सवाल लिखें और AI हस्तरेखा, जन्म-आकाश खगोल विज्ञान, राशि और अंकशास्त्र का व्यक्तिगत विश्लेषण पाएँ।",
+        nameLbl: "आपका नाम *",
+        dobLbl: "जन्मतिथि",
+        timeLbl: "जन्म समय (वैकल्पिक)",
+        placeLbl: "जन्म शहर / देश (वैकल्पिक)",
+        palmHead: "✋ हस्तरेखा की विशेषताएँ (वैकल्पिक)",
+        palmHint: "अपनी मुख्य हथेली के अनुसार चुनें या फ़ोटो स्कैन करें",
+        heartLbl: "हृदय रेखा (Heart Line)",
+        headLbl: "मस्तिष्क रेखा (Head Line)",
+        lifeLbl: "जीवन रेखा (Life Line)",
+        fateLbl: "भाग्य रेखा (Fate Line)",
+        uploadBtn: "📷 हथेली की फ़ोटो अपलोड व ऑटो-स्कैन करें",
+        privacyNote: "100% सुरक्षित: फ़ोटो सिर्फ़ आपके ब्राउज़र में स्कैन होती है, कहीं अपलोड नहीं होती।",
+        qLbl: "कुछ भी पूछें (करियर, प्रेम, धन, पढ़ाई, भविष्य...)",
         btn: "✨ मेरा भाग्य और हस्तरेखा फल देखें",
         loading: "आपके जन्म-आकाश, हस्तरेखा और AI विश्लेषण को तैयार किया जा रहा है...",
+        shareWa: "व्हाट्सऐप पर शेयर करें",
+        shareX: "X पर शेयर करें",
+        copyBtn: "कॉपी करें",
+        cards: ["सूर्य राशि", "वैदिक राशि", "ग्रह स्वामी", "लाइफ़ पाथ", "जन्म चंद्रमा", "शुभ रंग"],
         dir: "ltr"
       },
       ur: {
         badge: "✦ AI دست شناسی • فلکیات • علمِ نجوم اور اعداد",
         title: "اپنا نصیب جانیں",
         sub: "اپنا نام، تاریخِ پیدائش، ہاتھ کی لکیریں یا کوئی بھی سوال درج کریں اور AI دست شناسی، فلکیات اور برج کا مکمل تجزیہ حاصل کریں۔",
+        nameLbl: "آپ کا نام *",
+        dobLbl: "تاریخِ پیدائش",
+        timeLbl: "پیدائش کا وقت (اختیاری)",
+        placeLbl: "پیدائش کا شہر / ملک (اختیاری)",
+        palmHead: "✋ دست شناسی کی لکیریں (اختیاری)",
+        palmHint: "اپنی ہتھیلی کے مطابق منتخب کریں یا تصویر اسکین کریں",
+        heartLbl: "دل کی لکیر (Heart Line)",
+        headLbl: "دماغ کی لکیر (Head Line)",
+        lifeLbl: "زندگی کی لکیر (Life Line)",
+        fateLbl: "قسمت کی لکیر (Fate Line)",
+        uploadBtn: "📷 ہاتھ کی تصویر اپ لوڈ اور آٹو اسکین کریں",
+        privacyNote: "100% محفوظ: تصویر صرف آپ کے براؤزر میں اسکین ہوتی ہے، کہیں اپ لوڈ نہیں ہوتی۔",
+        qLbl: "کچھ بھی پوچھیں (کیریئر، محبت، مالیات، تعلیم، مستقبل...)",
         btn: "✨ اپنا نصیب اور دست شناسی رپورٹ دیکھیں",
         loading: "آپ کے ستاروں، ہاتھ کی لکیروں اور AI تجزیے کو مرتب کیا جا رہا ہے...",
+        shareWa: "واٹس ایپ شیئر",
+        shareX: "X پر شیئر کریں",
+        copyBtn: "کاپی کریں",
+        cards: ["شمسی برج", "ویدک راشی", "حاکم سیارہ", "لائف پاتھ", "پیدائش کا چاند", "موافق رنگ"],
         dir: "rtl"
       }
     };
@@ -276,15 +350,50 @@
       } catch (e) { return "en"; }
     })();
 
+    let lastReadingContext = null;
+
+    function syncPalmDropdownLanguage(lang) {
+      ["heart", "head", "life", "fate"].forEach(key => {
+        const sel = document.getElementById("p-" + key);
+        if (!sel) return;
+        const prevIdx = sel.selectedIndex >= 0 ? sel.selectedIndex : 0;
+        const opts = PALM_OPTIONS[key][lang] || PALM_OPTIONS[key].en;
+        Array.from(sel.options).forEach((opt, i) => {
+          opt.textContent = opts[i] || opts[0];
+          opt.value = opts[i] || opts[0];
+        });
+        sel.selectedIndex = prevIdx;
+      });
+    }
+
     function applyLang(lang) {
       currentLang = lang;
       const t = UI_TEXT[lang] || UI_TEXT.en;
       document.documentElement.lang = lang;
       document.documentElement.dir = t.dir;
-      document.getElementById("ui-badge").textContent = t.badge;
-      document.getElementById("ui-title").textContent = t.title;
-      document.getElementById("ui-sub").textContent = t.sub;
-      document.getElementById("fate-submit-btn").textContent = t.btn;
+      const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setText("ui-badge", t.badge);
+      setText("ui-title", t.title);
+      setText("ui-sub", t.sub);
+      setText("lbl-name", t.nameLbl);
+      setText("lbl-dob", t.dobLbl);
+      setText("lbl-time", t.timeLbl);
+      setText("lbl-place", t.placeLbl);
+      setText("lbl-palm-head", t.palmHead);
+      setText("lbl-palm-hint", t.palmHint);
+      setText("lbl-p-heart", t.heartLbl);
+      setText("lbl-p-head", t.headLbl);
+      setText("lbl-p-life", t.lifeLbl);
+      setText("lbl-p-fate", t.fateLbl);
+      setText("lbl-upload-btn", t.uploadBtn);
+      setText("lbl-privacy-note", t.privacyNote);
+      setText("lbl-question", t.qLbl);
+      setText("fate-submit-btn", t.btn);
+      setText("fate-share-wa", t.shareWa);
+      setText("fate-share-x", t.shareX);
+      setText("fate-copy-btn", t.copyBtn);
+      syncPalmDropdownLanguage(lang);
+
       document.querySelectorAll(".fate-lang-btn").forEach(btn => {
         const active = btn.dataset.fateLang === lang;
         btn.className = active
@@ -292,6 +401,34 @@
           : "fate-lang-btn px-2.5 py-1 rounded-full text-xs font-semibold text-slate-300 hover:text-white";
       });
       try { localStorage.setItem("erashift_lang", lang); } catch (e) {}
+
+      // If a reading is already visible, immediately re-render it in the newly chosen language!
+      if (lastReadingContext && !document.getElementById("fate-result-section").classList.contains("hidden")) {
+        const lc = lastReadingContext;
+        const localizedPalm = {
+          heart: document.getElementById("p-heart").value,
+          head: document.getElementById("p-head").value,
+          life: document.getElementById("p-life").value,
+          fate: document.getElementById("p-fate").value
+        };
+        const updatedReading = buildLocalReading({ ...lc, palm: localizedPalm, lang });
+        document.getElementById("reading-output").innerHTML = formatMarkdownReading(updatedReading);
+        const cardLabels = t.cards;
+        const vals = [lc.z.sign, lc.z.rashi, lc.z.planet, "#" + lc.lifePath, lc.moonPhase.split(" (")[0], lc.z.color];
+        const clss = ["text-amber-300", "text-violet-300", "text-cyan-300", "text-emerald-300", "text-sky-300", "text-rose-300"];
+        document.getElementById("cosmic-cards").innerHTML = cardLabels.map((k, i) => `
+          <div class="rounded-2xl bg-slate-900/80 border border-white/10 p-3.5 text-center">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">${k}</div>
+            <div class="font-display text-xs sm:text-sm font-bold ${clss[i]} mt-1">${esc(vals[i])}</div>
+          </div>
+        `).join("");
+        const badge = document.getElementById("reading-source-badge");
+        badge.textContent = lang === "hi"
+          ? "✦ EraShift वैदिक, हस्तरेखा व खगोल फल"
+          : lang === "ur"
+          ? "✦ EraShift دست شناسی اور فلکیاتی رپورٹ"
+          : "✦ EraShift Cosmic Astronomy & Palmistry Reading";
+      }
     }
 
     document.querySelectorAll(".fate-lang-btn").forEach(btn => {
@@ -676,14 +813,16 @@ ${question ? `Regarding your question ("${question}"): clarity will come from ta
       const lifePath = getLifePath(dob, name);
       const moonPhase = getMoonPhase(dob);
 
+      lastReadingContext = { name, dob, birthPlace, z, lifePath, moonPhase, question };
+      const cLbls = (UI_TEXT[currentLang] || UI_TEXT.en).cards;
       // Render instant Astronomy & Numerology cards
       const cards = [
-        ["Sun Sign", z.sign, "text-amber-300"],
-        ["Vedic Rashi", z.rashi, "text-violet-300"],
-        ["Ruling Planet", z.planet, "text-cyan-300"],
-        ["Life Path", `#${lifePath}`, "text-emerald-300"],
-        ["Birth Moon", moonPhase.split(" (")[0], "text-sky-300"],
-        ["Lucky Color", z.color, "text-rose-300"]
+        [cLbls[0], z.sign, "text-amber-300"],
+        [cLbls[1], z.rashi, "text-violet-300"],
+        [cLbls[2], z.planet, "text-cyan-300"],
+        [cLbls[3], `#${lifePath}`, "text-emerald-300"],
+        [cLbls[4], moonPhase.split(" (")[0], "text-sky-300"],
+        [cLbls[5], z.color, "text-rose-300"]
       ];
       document.getElementById("cosmic-cards").innerHTML = cards.map(([k, v, cls]) => `
         <div class="rounded-2xl bg-slate-900/80 border border-white/10 p-3.5 text-center">
