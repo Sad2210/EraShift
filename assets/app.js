@@ -2584,6 +2584,27 @@ function renderHome() {
           EraShift
         </h1>
 
+        <!-- Built-in Free Trilingual AI "Search Anything" Bar -->
+        <div class="max-w-2xl mx-auto w-full pt-1">
+          <form id="hero-ai-search-form" class="flex flex-col sm:flex-row items-stretch gap-2 p-1.5 rounded-2xl sm:rounded-full bg-slate-950/85 border border-cyan-400/35 shadow-[0_0_28px_rgba(34,211,238,0.18)] backdrop-blur-xl">
+            <input
+              id="hero-ai-search-input"
+              type="text"
+              autocomplete="off"
+              placeholder="${state.lang === 'hi' ? 'AI से कुछ भी पूछें या खोजें...' : state.lang === 'ur' ? 'AI سے کچھ بھی پوچھیں یا تلاش کریں...' : 'Ask or search anything (answers in EN • हिन्दी • اردو)...'}"
+              class="flex-1 bg-transparent px-4 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none"
+            />
+            <button
+              id="hero-ai-search-btn"
+              type="submit"
+              class="px-5 py-2.5 rounded-xl sm:rounded-full bg-gradient-to-r from-cyan-500 via-violet-600 to-amber-500 hover:brightness-110 text-white font-bold text-xs sm:text-sm whitespace-nowrap transition-all shadow"
+            >
+              🔍 ${state.lang === 'hi' ? 'कुछ भी खोजें' : state.lang === 'ur' ? 'کچھ بھی تلاش کریں' : 'Search Anything'}
+            </button>
+          </form>
+          <div id="hero-ai-search-result" class="hidden mt-4 text-start rounded-3xl bg-slate-950/90 border border-violet-400/35 p-5 sm:p-6 shadow-2xl space-y-4"></div>
+        </div>
+
         <p class="font-display text-lg sm:text-2xl font-semibold text-amber-200/95 tracking-wide urdu-tight">
           ${t.tagline}
         </p>
@@ -4803,6 +4824,147 @@ function renderAll() {
 
 function bindPageEvents() {
   // Home events
+  // Built-in Free Trilingual AI "Search Anything" handler
+  const aiSearchForm = document.getElementById("hero-ai-search-form");
+  const aiSearchInput = document.getElementById("hero-ai-search-input");
+  const aiSearchResult = document.getElementById("hero-ai-search-result");
+  const aiSearchBtn = document.getElementById("hero-ai-search-btn");
+
+  function findLocalSiteMatches(q) {
+    const lq = q.toLowerCase();
+    const hits = [];
+    for (const [secId, list] of Object.entries(ARTICLES || {})) {
+      if (!Array.isArray(list)) continue;
+      for (const a of list) {
+        const tEn = (a.title && a.title.en) ? a.title.en : "";
+        const tHi = (a.title && a.title.hi) ? a.title.hi : "";
+        const tUr = (a.title && a.title.ur) ? a.title.ur : "";
+        if (tEn.toLowerCase().includes(lq) || tHi.includes(q) || tUr.includes(q)) {
+          hits.push({ secId, id: a.id, title: tEn || tHi || tUr });
+          if (hits.length >= 4) return hits;
+        }
+      }
+    }
+    return hits;
+  }
+
+  function renderAiSearchResult(query, answers, source, hits) {
+    if (!aiSearchResult) return;
+    const isLive = source === "ai";
+    const matchHtml = (hits && hits.length)
+      ? `<div class="pt-3 border-t border-white/10 space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Related on EraShift</div>
+          <div class="flex flex-wrap gap-2">
+            ${hits.map(h => `<a href="${PAGE_FILES[h.secId] || 'index.html'}" class="px-3 py-1 rounded-full bg-white/5 hover:bg-violet-500/25 border border-white/10 text-xs text-slate-200">${escapeAttr(h.title.slice(0, 56))} →</a>`).join("")}
+          </div>
+        </div>`
+      : "";
+
+    aiSearchResult.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isLive ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-amber-500/20 text-amber-200 border border-amber-400/40'}">
+            ${isLive ? '✨ Live Free AI Answer • 3 Languages' : '✦ EraShift Instant Search • 3 Languages'}
+          </span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-ai-view="all" class="ai-lang-tab px-2.5 py-1 rounded-full text-[11px] font-bold bg-violet-600 text-white">All 3</button>
+          <button type="button" data-ai-view="en" class="ai-lang-tab px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/5 text-slate-300">EN</button>
+          <button type="button" data-ai-view="hi" class="ai-lang-tab px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/5 text-slate-300">हिन्दी</button>
+          <button type="button" data-ai-view="ur" class="ai-lang-tab px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/5 text-slate-300">اردو</button>
+          <button type="button" id="ai-search-close" class="ms-1 px-2 py-1 rounded-full bg-white/5 hover:bg-white/15 text-xs text-slate-400">✕</button>
+        </div>
+      </div>
+      <div class="text-xs text-slate-400">Query: <span class="text-white font-semibold">${escapeAttr(query)}</span></div>
+      <div class="space-y-3">
+        <div data-ai-panel="en" class="p-4 rounded-2xl bg-slate-900/80 border border-cyan-400/25 space-y-1">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-cyan-300">English</div>
+          <p class="text-sm text-slate-100 leading-relaxed" dir="ltr">${escapeAttr(answers.en)}</p>
+        </div>
+        <div data-ai-panel="hi" class="p-4 rounded-2xl bg-slate-900/80 border border-amber-400/25 space-y-1">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">हिन्दी (Hindi)</div>
+          <p class="text-sm text-slate-100 leading-relaxed" dir="ltr">${escapeAttr(answers.hi)}</p>
+        </div>
+        <div data-ai-panel="ur" class="p-4 rounded-2xl bg-slate-900/80 border border-emerald-400/25 space-y-1">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">اردو (Urdu)</div>
+          <p class="text-sm text-slate-100 leading-loose" dir="rtl">${escapeAttr(answers.ur)}</p>
+        </div>
+      </div>
+      ${matchHtml}
+    `;
+    aiSearchResult.classList.remove("hidden");
+
+    const closeBtn = document.getElementById("ai-search-close");
+    if (closeBtn) closeBtn.addEventListener("click", () => aiSearchResult.classList.add("hidden"));
+
+    aiSearchResult.querySelectorAll(".ai-lang-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        const mode = tab.dataset.aiView;
+        aiSearchResult.querySelectorAll(".ai-lang-tab").forEach(t => {
+          t.className = t === tab
+            ? "ai-lang-tab px-2.5 py-1 rounded-full text-[11px] font-bold bg-violet-600 text-white"
+            : "ai-lang-tab px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/5 text-slate-300";
+        });
+        aiSearchResult.querySelectorAll("[data-ai-panel]").forEach(p => {
+          if (mode === "all" || p.dataset.aiPanel === mode) p.classList.remove("hidden");
+          else p.classList.add("hidden");
+        });
+      });
+    });
+  }
+
+  if (aiSearchForm && aiSearchInput && aiSearchResult) {
+    aiSearchForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const q = aiSearchInput.value.trim();
+      if (!q) { aiSearchInput.focus(); return; }
+
+      aiSearchBtn.disabled = true;
+      const prevBtn = aiSearchBtn.textContent;
+      aiSearchBtn.textContent = "⏳ Searching...";
+      aiSearchResult.classList.remove("hidden");
+      aiSearchResult.innerHTML = `<div class="flex items-center justify-center gap-3 py-5 text-sm text-cyan-200"><span class="inline-block w-4 h-4 rounded-full border-2 border-cyan-300 border-t-transparent animate-spin"></span><span>Generating AI answer in English, Hindi &amp; Urdu...</span></div>`;
+
+      trackEvent("ai_search_query", { query: q.slice(0, 80), language: state.lang });
+
+      const hits = findLocalSiteMatches(q);
+      let answers = null;
+      let source = "fallback";
+
+      try {
+        if (/^https?:/.test(window.location.protocol)) {
+          const res = await fetch("/api/search", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query: q })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.ok && data.answers) {
+              answers = data.answers;
+              source = "ai";
+            }
+          }
+        }
+      } catch (err) {}
+
+      if (!answers) {
+        const hitText = hits.length
+          ? `Found ${hits.length} matching topic(s) on EraShift: ${hits.map(h => h.title).join(", ")}.`
+          : `You can explore EraShift portals below for in-depth guides across AI, 195 Countries History, Healthy Lifestyle, Forex, Crypto, and Live News.`;
+        answers = {
+          en: `Live AI is briefly busy for "${q}". ${hitText}`,
+          hi: `"${q}" के लिए लाइव AI अभी थोड़ा व्यस्त है। ${hits.length ? `EraShift पर ${hits.length} मिलते-जुलते विषय मिले हैं।` : `विस्तृत जानकारी के लिए नीचे दिए गए EraShift पोर्टल्स देखें।`}`,
+          ur: `"${q}" کے لیے لائیو AI فی الحال مصروف ہے۔ ${hits.length ? `EraShift پر ${hits.length} متعلقہ موضوعات ملے ہیں۔` : `تفصیلی معلومات کے لیے نیچے موجود EraShift پورٹلز ملاحظہ کریں۔`}`
+        };
+      }
+
+      renderAiSearchResult(q, answers, source, hits);
+      aiSearchBtn.disabled = false;
+      aiSearchBtn.textContent = prevBtn;
+    });
+  }
+
   const exploreBtn = document.getElementById("hero-explore-btn");
   if (exploreBtn) {
     exploreBtn.addEventListener("click", () => {
