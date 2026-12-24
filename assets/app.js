@@ -3245,6 +3245,9 @@ function renderArticleSection(secId) {
   if (secId === "health" && state.healthCategory && state.healthCategory !== "ALL") {
     fullList = fullList.filter(a => a.tag && a.tag.en === state.healthCategory);
   }
+  if (secId === "spiritual" && state.spiritualFaith && state.spiritualFaith !== "ALL") {
+    fullList = fullList.filter(a => a.faith === state.spiritualFaith);
+  }
   const q = state.sectionSearch.trim().toLowerCase();
   const list = !q ? fullList : fullList.filter(a =>
     a.title.en.toLowerCase().includes(q) ||
@@ -4435,12 +4438,12 @@ function renderSingleArticlePage() {
   // Trigger lazy load for full 1,500+ word health guide if not yet loaded
   if (secId === "health" && !state.healthFullLoaded && !state.healthLoadError) {
     loadFullHealthArticles().then(ok => {
-      if (ok && state.page === "article") renderCurrentPage();
+      if (ok && state.page === "article") renderAll();
     });
   }
   if (secId === "spiritual" && !state.spiritualFullLoaded && !state.spiritualLoadError) {
     loadFullSpiritualArticles().then(ok => {
-      if (ok && state.page === "article") renderCurrentPage();
+      if (ok && state.page === "article") renderAll();
     });
   }
 
@@ -5315,7 +5318,7 @@ function bindPageEvents() {
   document.querySelectorAll("[data-spiritual-faith]").forEach(btn => {
     btn.addEventListener("click", () => {
       state.spiritualFaith = btn.dataset.spiritualFaith;
-      renderCurrentPage();
+      renderAll();
     });
   });
   const singleCopyBtn = document.getElementById("single-copy-link-btn");
