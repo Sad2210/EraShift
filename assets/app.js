@@ -5212,7 +5212,7 @@ function bindPageEvents() {
       ? `<div class="pt-3 border-t border-white/10 space-y-2">
           <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Related on EraShift</div>
           <div class="flex flex-wrap gap-2">
-            ${hits.map(h => `<a href="${PAGE_FILES[h.secId] || 'index.html'}" class="px-3 py-1 rounded-full bg-white/5 hover:bg-violet-500/25 border border-white/10 text-xs text-slate-200">${escapeAttr(h.title.slice(0, 56))} →</a>`).join("")}
+            ${hits.map(h => `<a href="${PAGE_FILES[h.secId] || '/'}" class="px-3 py-1 rounded-full bg-white/5 hover:bg-violet-500/25 border border-white/10 text-xs text-slate-200">${escapeAttr(h.title.slice(0, 56))} →</a>`).join("")}
           </div>
         </div>`
       : "";
