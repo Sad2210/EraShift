@@ -2444,7 +2444,7 @@ function drawCosmos(time) {
     cosmosCtx.stroke();
   }
 
-  requestAnimationFrame(drawCosmos);
+  if (!document.hidden && cosmosRunning) cosmosRafId = requestAnimationFrame(drawCosmos);
 }
 
 window.addEventListener("mousemove", (e) => {
@@ -2595,7 +2595,9 @@ function openBlackHolePortal(targetPage, skipAnim = false) {
 
     if (t >= 0.55 && !swapped) {
       swapped = true;
+      if (portalAnimId) { cancelAnimationFrame(portalAnimId); portalAnimId = null; }
       window.location.href = targetFile;
+      setTimeout(() => { resetPortalOverlay(); }, 450);
       return;
     }
 
@@ -5729,6 +5731,57 @@ async function loadCustomPosts() {
 window.addEventListener("load", () => {
   loadCustomPosts();
   initCosmos();
-  requestAnimationFrame(drawCosmos);
+  cosmosRunning = true;
+  cosmosRafId = requestAnimationFrame(drawCosmos);
   renderAll();
 });
+
+/* --- MOBILE_BACK_FIX_START --- */
+let cosmosRunning = true;
+let cosmosRafId = null;
+function resetPortalOverlay() {
+  try {
+    if (typeof portalAnimId !== "undefined" && portalAnimId) {
+      cancelAnimationFrame(portalAnimId);
+      portalAnimId = null;
+    }
+    if (typeof state !== "undefined") state.portalActive = false;
+    const po = document.getElementById("portal-overlay");
+    if (po) {
+      po.classList.remove("active");
+      po.style.opacity = "";
+      po.style.pointerEvents = "";
+    }
+    if (typeof portalCtx !== "undefined" && portalCtx && typeof portalCanvas !== "undefined" && portalCanvas) {
+      portalCtx.clearRect(0, 0, portalCanvas.width, portalCanvas.height);
+    }
+  } catch (e) {}
+}
+window.addEventListener("pagehide", () => {
+  cosmosRunning = false;
+  if (cosmosRafId) { cancelAnimationFrame(cosmosRafId); cosmosRafId = null; }
+  resetPortalOverlay();
+});
+window.addEventListener("pageshow", (e) => {
+  resetPortalOverlay();
+  cosmosRunning = true;
+  if (e.persisted && typeof drawCosmos === "function" && !cosmosRafId) {
+    cosmosRafId = requestAnimationFrame(drawCosmos);
+  }
+});
+window.addEventListener("popstate", () => {
+  resetPortalOverlay();
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    cosmosRunning = false;
+    if (cosmosRafId) { cancelAnimationFrame(cosmosRafId); cosmosRafId = null; }
+  } else {
+    resetPortalOverlay();
+    cosmosRunning = true;
+    if (typeof drawCosmos === "function" && !cosmosRafId) {
+      cosmosRafId = requestAnimationFrame(drawCosmos);
+    }
+  }
+});
+/* --- MOBILE_BACK_FIX_END --- */
