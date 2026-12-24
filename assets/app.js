@@ -5755,9 +5755,12 @@ async function loadCustomPosts() {
           ur: (p.body && Array.isArray(p.body.ur) && p.body.ur.length) ? p.body.ur : bodyEn
         }
       });
+      if (p.slug) {
+        STATIC_ARTICLE_PATHS[`${p.section}:${p.id}`] = `articles/${p.section}/${p.slug}`;
+      }
       added++;
     }
-    if (added > 0 && ARTICLES[state.page]) renderAll();
+    if (added > 0 && (ARTICLES[state.page] || state.page === "article")) renderAll();
   } catch (e) {}
 }
 
