@@ -426,7 +426,10 @@ const SECTION_COVER_IMAGES = {
   news: "assets/images/news.jpg", trivia: "assets/images/trivia.jpg",
   daily: "assets/images/daily.jpg", forex: "assets/images/forex.jpg",
   trending: "assets/images/trending.jpg", health: "assets/images/health.jpg",
-  spiritual: "assets/images/spiritual-hinduism.jpg"
+  spiritual: "assets/images/spiritual-hinduism.jpg",
+  history: "assets/images/history.jpg",
+  fate: "assets/images/fate.jpg",
+  game: "assets/images/game.jpg"
 };
 function getArticleThumb(secId, art) {
   if (secId === "spiritual" && art && art.faith) {
@@ -2734,23 +2737,27 @@ function renderHome() {
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           ${SECTIONS.map(sec => `
-            <button data-portal="${sec.id}" class="portal-card glass-card ${sec.border} rounded-2xl p-6 text-start flex flex-col justify-between gap-4 group focus:outline-none">
-              <div class="space-y-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${sec.accent} p-[1px] shadow-lg">
-                  <div class="w-full h-full rounded-2xl bg-[#070b1e]/90 flex items-center justify-center text-white group-hover:bg-transparent transition-colors duration-300">
+            <button data-portal="${sec.id}" class="portal-card glass-card ${sec.border} rounded-2xl overflow-hidden text-start flex flex-col justify-between group focus:outline-none">
+              <div class="relative h-36 w-full bg-slate-900 overflow-hidden border-b border-white/10">
+                <img src="${SECTION_COVER_IMAGES[sec.id] || 'assets/images/news.jpg'}" alt="${(sec.title[state.lang] || sec.title.en || '').replace(/"/g, '&quot;')}" width="1200" height="675" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <div class="absolute inset-0 bg-gradient-to-t from-[#070b1e]/90 via-[#070b1e]/20 to-transparent"></div>
+                <div class="absolute bottom-2.5 left-3 w-10 h-10 rounded-xl bg-gradient-to-br ${sec.accent} p-[1px] shadow-lg">
+                  <div class="w-full h-full rounded-xl bg-[#070b1e]/90 flex items-center justify-center text-white">
                     ${sec.icon}
                   </div>
                 </div>
+              </div>
+              <div class="p-5 flex flex-col justify-between flex-1 gap-4">
                 <div>
                   <h3 class="font-display text-lg font-bold text-white group-hover:text-amber-200 transition-colors urdu-tight">${sec.title[state.lang]}</h3>
                   <p class="text-xs sm:text-sm text-slate-300/90 mt-1.5 leading-relaxed">${sec.desc[state.lang]}</p>
                 </div>
-              </div>
-              <div class="flex items-center justify-between pt-2 border-t border-white/5 text-xs font-semibold text-violet-300 group-hover:text-amber-300">
-                <span>${t.enterPortal}</span>
-                <span class="w-6 h-6 rounded-full bg-black border border-amber-400/50 flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                </span>
+                <div class="flex items-center justify-between pt-2 border-t border-white/5 text-xs font-semibold text-violet-300 group-hover:text-amber-300">
+                  <span>${t.enterPortal}</span>
+                  <span class="w-6 h-6 rounded-full bg-black border border-amber-400/50 flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                  </span>
+                </div>
               </div>
             </button>
           `).join("")}
