@@ -85,8 +85,8 @@
       <p id="article-summary" class="text-base sm:text-lg text-slate-300 leading-relaxed mb-6">A complete 1,500+ word practical guide on weekend sleep debt: why consistent wake times matter covering fundamentals, daily habits, myths vs. facts, and a 7-day starter plan.</p>
 
       <div class="flex flex-wrap items-center gap-2 mb-6 pb-6 border-b border-white/10">
-        <a id="share-wa" href="https://wa.me/?text=Weekend Sleep Debt: Why Consistent Wake Times Matter%20https://www.erashift.surf/articles/health/weekend-sleep-debt-why-consistent-wake-times-matter" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/40 text-emerald-200 text-xs font-semibold">Share on WhatsApp</a>
-        <a id="share-x" href="https://x.com/intent/tweet?text=Weekend Sleep Debt: Why Consistent Wake Times Matter&url=https://www.erashift.surf/articles/health/weekend-sleep-debt-why-consistent-wake-times-matter" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 text-xs font-semibold">Share on X</a>
+        <a id="share-wa" href="https://wa.me/?text=Weekend%20Sleep%20Debt:%20Why%20Consistent%20Wake%20Times%20Matter%20https://www.erashift.surf/articles/health/weekend-sleep-debt-why-consistent-wake-times-matter" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/40 text-emerald-200 text-xs font-semibold">Share on WhatsApp</a>
+        <a id="share-x" href="https://x.com/intent/tweet?text=Weekend%20Sleep%20Debt:%20Why%20Consistent%20Wake%20Times%20Matter&url=https://www.erashift.surf/articles/health/weekend-sleep-debt-why-consistent-wake-times-matter" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 text-xs font-semibold">Share on X</a>
         <button id="copy-link-btn" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs font-semibold">Copy Link</button>
       </div>
 
@@ -258,6 +258,33 @@ As you build momentum across the Sleep pillar, pair physical wellness with patie
         const lang = (q === "hi" || q === "ur" || q === "en") ? q : ((saved === "hi" || saved === "ur") ? saved : "en");
         if (lang !== "en") applyArticleLang(lang);
       } catch (e) {}
+    })();
+  </script>
+
+  <!-- EraShift Sticky WhatsApp & Share Bar -->
+  <div id="erashift-wa-sticky" class="fixed bottom-3 right-3 left-3 sm:left-auto sm:max-w-md z-50 flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-slate-950/95 backdrop-blur-xl border border-emerald-400/40 shadow-2xl">
+    <a href="https://whatsapp.com/channel/0029Vb9DWSOCnA7pgBfowH3e" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-colors">
+      <span>💬</span><span>Join EraShift WhatsApp</span>
+    </a>
+    <div class="flex items-center gap-1.5">
+      <button id="es-sticky-share" type="button" class="px-3 py-1.5 rounded-xl bg-violet-500/25 hover:bg-violet-500/40 border border-violet-400/40 text-amber-200 font-semibold text-xs transition-colors">🔗 Share</button>
+      <button id="es-sticky-close" type="button" aria-label="Close" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/15 text-slate-300 text-sm flex items-center justify-center">×</button>
+    </div>
+  </div>
+  <script>
+    (function(){
+      var bar = document.getElementById("erashift-wa-sticky");
+      if (!bar) return;
+      try { if (sessionStorage.getItem("erashift_wa_bar_closed") === "1") { bar.remove(); return; } } catch(e){}
+      var sb = document.getElementById("es-sticky-share");
+      if (sb) sb.addEventListener("click", async function(){
+        try {
+          if (navigator.share) await navigator.share({ title: document.title, url: window.location.href });
+          else { await navigator.clipboard.writeText(window.location.href); sb.textContent = "✅ Copied!"; setTimeout(function(){ sb.textContent = "🔗 Share"; }, 1800); }
+        } catch(e){}
+      });
+      var cb = document.getElementById("es-sticky-close");
+      if (cb) cb.addEventListener("click", function(){ bar.remove(); try { sessionStorage.setItem("erashift_wa_bar_closed","1"); } catch(e){} });
     })();
   </script>
 </body>
