@@ -627,6 +627,33 @@
       setTimeout(() => { this.textContent = "⬇ Download SEO Article HTML"; }, 2200);
     });
 
+
+    document.getElementById("pg-download-photo-btn").addEventListener("click", function() {
+      if (!uploadedPhotoBlob && !uploadedPhotoDataUrl) {
+        alert("Please upload a cover photo first.");
+        return;
+      }
+      let blob = uploadedPhotoBlob;
+      if (!blob && uploadedPhotoDataUrl) {
+        const parts = uploadedPhotoDataUrl.split(",");
+        const mime = (parts[0].match(/:(.*?);/) || [])[1] || "image/jpeg";
+        const bin = atob(parts[1]);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        blob = new Blob([arr], { type: mime });
+      }
+      const objUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = objUrl;
+      a.download = lastPhotoFilename || "cover-photo.jpg";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(objUrl), 2000);
+      this.textContent = "✅ Photo Downloaded!";
+      setTimeout(() => { this.textContent = "⬇ Download Cover Photo (.jpg)"; }, 2200);
+    });
+
     function wireCopy(btnId, srcId, defaultLabel) {
       document.getElementById(btnId).addEventListener("click", function() {
         const txt = document.getElementById(srcId).textContent;
