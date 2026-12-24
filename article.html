@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EraShift Article Reader — Full Trilingual Guide</title>
+  <meta name="description" content="Read full trilingual articles (English, Hindi & Urdu) across Healthy Lifestyle, AI, History, Crypto, Cricket, Forex, Psychology & World News on EraShift." />
+  <meta name="keywords" content="top world news, international news, global affairs, Hindi world news, Urdu world news, EraShift News" />
+  <meta name="robots" content="noindex, follow" />
+  <meta name="theme-color" content="#050816" />
+  <meta name="google-site-verification" content="YOUR_GOOGLE_SEARCH_CONSOLE_CODE" />
+  <link rel="canonical" href="https://www.erashift.surf/article" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="EraShift" />
+  <meta property="og:title" content="Live Top World News Feed & Global Affairs (EN / HI / UR) — EraShift" />
+  <meta property="og:description" content="Stay informed with 15 top world news briefings covering global diplomacy, economy, climate, technology, and international affairs in English, Hindi, and Urdu." />
+  <meta property="og:url" content="https://www.erashift.surf/healthy-lifestyle" />
+  <meta property="og:image" content="https://www.erashift.surf/assets/og-card.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Live Top World News Feed & Global Affairs (EN / HI / UR) — EraShift" />
+  <meta name="twitter:description" content="Stay informed with 15 top world news briefings covering global diplomacy, economy, climate, technology, and international affairs in English, Hindi, and Urdu." />
+  <meta name="twitter:image" content="https://www.erashift.surf/assets/og-card.svg" />
+  <!-- Google Analytics 4 (Replace G-NKE9H3KLXH with your live GA4 Measurement ID) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-NKE9H3KLXH"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-NKE9H3KLXH', { anonymize_ip: true });
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "EraShift Top World News",
+  "url": "https://www.erashift.surf/healthy-lifestyle",
+  "inLanguage": [
+    "en",
+    "hi",
+    "ur"
+  ]
+}
+  </script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+  <meta name="google-adsense-account" content="ca-pub-9818992528606894" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9818992528606894" crossorigin="anonymous"></script>
+  <link rel="alternate" type="application/rss+xml" title="EraShift RSS Feed" href="https://www.erashift.surf/rss.xml" />
+</head>
+<body class="antialiased selection:bg-violet-500/30 selection:text-amber-200">
+<!-- Interactive Cosmos Background Canvas -->
+  <canvas id="cosmos-canvas" aria-hidden="true"></canvas>
+
+  <!-- Black Hole Portal Transition Overlay -->
+  <div id="portal-overlay" role="status" aria-live="polite">
+    <canvas id="portal-canvas"></canvas>
+    <div class="portal-label-wrap px-6">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs font-semibold tracking-widest uppercase mb-3">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+        <span id="portal-status-text">Event Horizon Opening</span>
+      </div>
+      <h2 id="portal-target-name" class="font-display text-3xl sm:text-5xl font-bold text-white drop-shadow-[0_0_24px_rgba(245,158,11,0.65)]"></h2>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div class="app-layer min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 border-b border-indigo-400/15 bg-[#050714]/80 backdrop-blur-xl">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <!-- Brand -->
+        <button id="brand-home-btn" class="flex items-center gap-2.5 group focus:outline-none">
+          <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-amber-500 via-violet-600 to-cyan-400 p-[2px] shadow-[0_0_18px_rgba(139,92,246,0.5)] group-hover:rotate-45 transition-transform duration-500">
+            <div class="w-full h-full rounded-full bg-[#04050d] flex items-center justify-center">
+              <div class="w-3.5 h-3.5 rounded-full bg-black ring-2 ring-amber-400/90 shadow-[0_0_10px_#f59e0b]"></div>
+            </div>
+          </div>
+          <div class="text-start leading-tight">
+            <span class="font-display text-xl font-bold tracking-tight gradient-text block">EraShift</span>
+          </div>
+        </button>
+
+        <!-- Desktop Quick Nav -->
+        <nav id="desktop-nav" class="hidden lg:flex items-center gap-1 text-sm font-medium text-slate-300"></nav>
+
+        <!-- Right Controls: Language Switcher + Mobile Menu -->
+        <div class="flex items-center gap-2">
+          <div class="inline-flex items-center rounded-full bg-slate-900/90 border border-indigo-400/25 p-1" role="group" aria-label="Language selector">
+            <button data-lang="en" class="lang-btn px-2.5 py-1 rounded-full text-xs font-semibold transition-all">EN</button>
+            <button data-lang="hi" class="lang-btn px-2.5 py-1 rounded-full text-xs font-semibold transition-all">हिन्दी</button>
+            <button data-lang="ur" class="lang-btn px-2.5 py-1 rounded-full text-xs font-semibold transition-all">اردو</button>
+          </div>
+
+          <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-xl bg-slate-900/80 border border-indigo-400/20 text-slate-200 hover:text-white" aria-label="Toggle menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobile-nav" class="hidden lg:hidden border-t border-indigo-400/15 bg-[#070a1d]/95 backdrop-blur-xl px-4 py-3">
+        <div id="mobile-nav-links" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+      </div>
+    </header>
+
+    <!-- Dynamic Page Content -->
+    <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10"></main>
+
+    <!-- Footer -->
+    
+  <footer class="border-t border-indigo-400/10 bg-[#040611]/75 backdrop-blur-md py-7 mt-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-4 text-xs text-slate-400">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="font-display font-bold text-slate-200">EraShift</span>
+            <span>•</span>
+            <span id="footer-tagline">Beyond Time. Across Worlds. Through Knowledge.</span>
+          </div>
+          <nav aria-label="Footer navigation" class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-slate-300 font-medium">
+            <a href="about" class="hover:text-amber-300 transition-colors">About Us</a>
+            <a href="contact" class="hover:text-amber-300 transition-colors">Contact Us</a>
+            <a href="privacy-policy" class="hover:text-amber-300 transition-colors">Privacy Policy</a>
+            <a href="disclaimer" class="hover:text-amber-300 transition-colors">Disclaimer</a>
+            <a href="sitemap.xml" class="hover:text-amber-300 transition-colors">Sitemap</a>
+          </nav>
+        </div>
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-3 border-t border-white/5 text-[11px] text-slate-500">
+          <span>© 2026 EraShift (www.erashift.surf). All rights reserved.</span>
+          <div id="footer-note" class="text-slate-400"></div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Full Article Reader Modal -->
+  <div id="article-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="glass-card max-w-3xl w-full max-h-[88vh] rounded-3xl overflow-hidden flex flex-col border-indigo-400/30 shadow-2xl">
+      <div class="px-6 py-4 border-b border-indigo-400/15 flex items-center justify-between gap-3 bg-[#090d22]/90">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="modal-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-violet-500/20 text-violet-200 border border-violet-400/30"></span>
+          <span id="modal-date" class="text-xs text-slate-400"></span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="font-dec-btn" class="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-xs font-semibold text-slate-200" title="Decrease font size">A-</button>
+          <button id="font-inc-btn" class="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-xs font-semibold text-slate-200" title="Increase font size">A+</button>
+          <button id="modal-close-btn" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-rose-500/30 text-slate-300 hover:text-white transition-colors" aria-label="Close">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="modal-body" class="p-6 sm:p-8 overflow-y-auto article-prose"></div>
+    </div>
+  </div>
+<script>window.ERASHIFT_PAGE = "article";</script>
+<script src="assets/app.js?v=20261224e"></script>
+</body>
+</html>
