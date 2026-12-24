@@ -432,6 +432,7 @@ const SECTION_COVER_IMAGES = {
   game: "assets/images/game.jpg"
 };
 function getArticleThumb(secId, art) {
+  if (art && art.image) return art.image;
   if (secId === "spiritual" && art && art.faith) {
     if (art.faith === "islam") return "assets/images/spiritual-islam.jpg";
     if (art.faith === "christianity") return "assets/images/spiritual-christianity.jpg";
@@ -3812,6 +3813,17 @@ function renderArticleSection(secId) {
   `;
 }
 
+/* --- COUNTRY_FLAG_HELPER_START --- */
+function flagEmojiToIso2(flag) {
+  const cps = [...String(flag || "")].map(ch => ch.codePointAt(0)).filter(cp => cp >= 0x1F1E6 && cp <= 0x1F1FF);
+  return cps.length === 2 ? String.fromCharCode(cps[0] - 0x1F1E6 + 97, cps[1] - 0x1F1E6 + 97) : "";
+}
+function getCountryFlagUrl(flag, width = 640) {
+  const iso = flagEmojiToIso2(flag);
+  return iso ? `https://flagcdn.com/w${width}/${iso}.png` : "assets/images/history.jpg";
+}
+/* --- COUNTRY_FLAG_HELPER_END --- */
+
 function renderHistoryPage() {
   const t = UI[state.lang];
   const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
@@ -3843,19 +3855,27 @@ function renderHistoryPage() {
             </div>
           </div>
 
-          <!-- Country Hero Header -->
-          <div class="glass-card rounded-3xl p-6 sm:p-8 border-amber-400/30 space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-4">
-              <div class="flex items-center gap-4">
-                <div class="text-5xl">${c.flag}</div>
-                <div>
-                  <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40">${c.letter}</span>
-                    <span class="text-xs text-slate-400">${c.region[state.lang]}</span>
+          <!-- Country Hero Header with Flag Cover Photo -->
+          <div class="glass-card rounded-3xl overflow-hidden border-amber-400/30">
+            <div class="relative h-40 sm:h-56 w-full bg-slate-900 overflow-hidden border-b border-white/10">
+              <img src="${getCountryFlagUrl(c.flag, 1280)}" alt="${escapeAttr(c.name[state.lang] || c.name.en)} Flag" loading="eager" decoding="async" onerror="this.onerror=null;this.src='assets/images/history.jpg';" class="w-full h-full object-cover" />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/50 to-slate-950/15"></div>
+              <div class="absolute bottom-4 left-5 right-5 flex flex-wrap items-end justify-between gap-3">
+                <div class="flex items-center gap-3.5">
+                  <img src="${getCountryFlagUrl(c.flag, 160)}" alt="" loading="eager" onerror="this.style.display='none';" class="w-12 h-8 sm:w-14 sm:h-10 rounded-lg object-cover border border-white/25 shadow-lg" />
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/25 text-amber-200 border border-amber-400/40 backdrop-blur-sm">${c.letter}</span>
+                      <span class="text-xs text-slate-200 font-medium drop-shadow">${c.region[state.lang]}</span>
+                    </div>
+                    <h2 class="font-display text-2xl sm:text-4xl font-bold text-white mt-1 urdu-tight drop-shadow">${c.name[state.lang]}</h2>
                   </div>
-                  <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-1 urdu-tight">${c.name[state.lang]}</h2>
                 </div>
               </div>
+            </div>
+            <div class="p-6 sm:p-8 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div class="text-xs text-slate-300 font-medium">${c.flag} ${c.name[state.lang]} — ${c.region[state.lang]}</div>
 
               <!-- Country Inner Tabs: 10-Decade Full Article vs 15 Main-Event Articles -->
               <div class="flex flex-wrap gap-2">
@@ -3876,6 +3896,7 @@ function renderHistoryPage() {
                   <div class="text-xs sm:text-sm text-slate-200">${era[state.lang]}</div>
                 </div>
               `).join("")}
+            </div>
             </div>
           </div>
 
@@ -4041,21 +4062,22 @@ function renderHistoryPage() {
       ${filtered.length === 0 ? `<div class="glass-card rounded-2xl p-8 text-center text-slate-400">${t.noCountries}</div>` : `
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           ${filtered.map(c => `
-            <button data-country="${c.id}" class="glass-card rounded-2xl p-5 text-start flex flex-col justify-between gap-3 group hover:border-amber-400/50">
-              <div class="flex items-start justify-between gap-3">
-                <div class="flex items-center gap-3">
-                  <span class="text-3xl">${c.flag}</span>
-                  <div>
-                    <h3 class="font-display text-lg font-bold text-white group-hover:text-amber-200 transition-colors urdu-tight">${c.name[state.lang]}</h3>
-                    <span class="text-xs text-slate-400">${c.region[state.lang]}</span>
-                  </div>
+            <button data-country="${c.id}" class="glass-card rounded-2xl overflow-hidden text-start flex flex-col justify-between group hover:border-amber-400/50">
+              <div class="relative h-32 w-full bg-slate-900 overflow-hidden border-b border-white/10">
+                <img src="${getCountryFlagUrl(c.flag, 640)}" alt="${escapeAttr(c.name[state.lang] || c.name.en)} Flag" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/images/history.jpg';" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent"></div>
+                <span class="absolute top-2.5 right-2.5 w-7 h-7 rounded-lg bg-slate-950/80 border border-amber-400/45 text-amber-300 text-xs font-bold flex items-center justify-center backdrop-blur-sm">${c.letter}</span>
+                <div class="absolute bottom-2.5 left-3.5 right-3.5">
+                  <h3 class="font-display text-lg font-bold text-white group-hover:text-amber-200 transition-colors urdu-tight drop-shadow">${c.name[state.lang]}</h3>
+                  <span class="text-[11px] text-slate-200/90 drop-shadow">${c.region[state.lang]}</span>
                 </div>
-                <span class="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-300 text-xs font-bold flex items-center justify-center shrink-0">${c.letter}</span>
               </div>
-              <p class="text-xs sm:text-sm text-slate-300 line-clamp-3 leading-relaxed">${c.history[state.lang]}</p>
-              <div class="flex items-center justify-between pt-2 border-t border-white/5 text-xs">
-                <span class="text-violet-300 font-medium">10 Decades • 15 ${t.articlesCount}</span>
-                <span class="font-semibold text-amber-300">${t.readArticle} →</span>
+              <div class="p-4 flex flex-col justify-between flex-1 gap-3">
+                <p class="text-xs sm:text-sm text-slate-300 line-clamp-3 leading-relaxed">${c.history[state.lang]}</p>
+                <div class="flex items-center justify-between pt-2 border-t border-white/5 text-xs">
+                  <span class="text-violet-300 font-medium">10 Decades • 15 ${t.articlesCount}</span>
+                  <span class="font-semibold text-amber-300">${t.readArticle} →</span>
+                </div>
               </div>
             </button>
           `).join("")}
@@ -5722,6 +5744,7 @@ async function loadCustomPosts() {
       ARTICLES[p.section].unshift({
         id: p.id,
         slug: p.slug || null,
+        image: p.image || undefined,
         date: p.date || "",
         tag: { en: tagEn, hi: (p.tag && p.tag.hi) || tagEn, ur: (p.tag && p.tag.ur) || tagEn },
         title: { en: titleEn, hi: (p.title && p.title.hi) || titleEn, ur: (p.title && p.title.ur) || titleEn },
@@ -5795,3 +5818,51 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 /* --- MOBILE_BACK_FIX_END --- */
+
+/* --- STICKY_WA_BAR_START --- */
+const WHATSAPP_CHANNEL_URL = "https://whatsapp.com/channel/0029Vb9DWSOCnA7pgBfowH3e";
+function mountStickyWaBar() {
+  try {
+    if (sessionStorage.getItem("erashift_wa_bar_closed") === "1") return;
+    if (document.getElementById("erashift-wa-sticky")) return;
+    const bar = document.createElement("div");
+    bar.id = "erashift-wa-sticky";
+    bar.className = "fixed bottom-3 right-3 left-3 sm:left-auto sm:max-w-md z-50 flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-slate-950/95 backdrop-blur-xl border border-emerald-400/40 shadow-2xl";
+    const lang = (typeof state !== "undefined" && state.lang) ? state.lang : "en";
+    const joinTxt = lang === "hi" ? "WhatsApp अपडेट्स" : lang === "ur" ? "واٹس ایپ اپ ڈیٹس" : "Join WhatsApp";
+    const shareTxt = lang === "hi" ? "शेयर" : lang === "ur" ? "شیئر" : "Share";
+    bar.innerHTML = `
+      <a href="${WHATSAPP_CHANNEL_URL}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-colors">
+        <span>💬</span><span>${joinTxt}</span>
+      </a>
+      <div class="flex items-center gap-1.5">
+        <button id="es-sticky-share" type="button" class="px-3 py-1.5 rounded-xl bg-violet-500/25 hover:bg-violet-500/40 border border-violet-400/40 text-amber-200 font-semibold text-xs transition-colors">🔗 ${shareTxt}</button>
+        <button id="es-sticky-close" type="button" aria-label="Close" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/15 text-slate-300 text-sm flex items-center justify-center">×</button>
+      </div>
+    `;
+    document.body.appendChild(bar);
+    const shareBtn = document.getElementById("es-sticky-share");
+    if (shareBtn) {
+      shareBtn.addEventListener("click", async () => {
+        const shareData = { title: document.title, url: window.location.href };
+        try {
+          if (navigator.share) { await navigator.share(shareData); }
+          else {
+            await navigator.clipboard.writeText(window.location.href);
+            shareBtn.textContent = "✅ Copied!";
+            setTimeout(() => { shareBtn.textContent = "🔗 " + shareTxt; }, 1800);
+          }
+        } catch (e) {}
+      });
+    }
+    const closeBtn = document.getElementById("es-sticky-close");
+    if (closeBtn) {
+      closeBtn.addEventListener("click", () => {
+        bar.remove();
+        try { sessionStorage.setItem("erashift_wa_bar_closed", "1"); } catch (e) {}
+      });
+    }
+  } catch (e) {}
+}
+window.addEventListener("load", mountStickyWaBar);
+/* --- STICKY_WA_BAR_END --- */
