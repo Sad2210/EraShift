@@ -125,16 +125,17 @@
     const GA4_ID = "G-NKE9H3KLXH";
     const ADSENSE_PUB = "ca-pub-9818992528606894";
     const SECTION_META = {
-      daily: { name: "Daily Updates", page: "/daily-updates.html" },
-      news: { name: "Top World News", page: "/world-news.html" },
-      trending: { name: "Trending News", page: "/trending.html" },
-      forex: { name: "Forex Daily News", page: "/forex.html" },
-      cricket: { name: "Cricket", page: "/cricket.html" },
-      crypto: { name: "Crypto", page: "/crypto.html" },
-      ai: { name: "AI", page: "/ai.html" },
-      psychology: { name: "Psychology", page: "/psychology.html" },
-      trivia: { name: "Trivia", page: "/trivia.html" },
-      health: { name: "Healthy Lifestyle", page: "/healthy-lifestyle.html" }
+      daily: { name: "Daily Updates", page: "/daily-updates" },
+      news: { name: "Top World News", page: "/world-news" },
+      trending: { name: "Trending News", page: "/trending" },
+      forex: { name: "Forex Daily News", page: "/forex" },
+      cricket: { name: "Cricket", page: "/cricket" },
+      crypto: { name: "Crypto", page: "/crypto" },
+      ai: { name: "AI", page: "/ai" },
+      psychology: { name: "Psychology", page: "/psychology" },
+      trivia: { name: "Trivia", page: "/trivia" },
+      health: { name: "Healthy Lifestyle", page: "/healthy-lifestyle" },
+      spiritual: { name: "Spiritual", page: "/spiritual" }
     };
 
     const dInput = document.getElementById("pg-date");
@@ -193,7 +194,7 @@
 
     function buildStandaloneSeoHtml(postObj, slug) {
       const sec = SECTION_META[postObj.section] || { name: postObj.section, page: "/" };
-      const url = `${DOMAIN}/articles/${postObj.section}/${slug}.html`;
+      const url = `${DOMAIN}/articles/${postObj.section}/${slug}`;
       const en = parseBodyToHtmlAndToc(postObj.body.en);
       const hi = parseBodyToHtmlAndToc(postObj.body.hi);
       const ur = parseBodyToHtmlAndToc(postObj.body.ur);
@@ -413,7 +414,7 @@
         }
       };
 
-      const url = `${DOMAIN}/articles/${sec}/${slug}.html`;
+      const url = `${DOMAIN}/articles/${sec}/${slug}`;
       lastGeneratedFilename = `${slug}.html`;
       lastGeneratedHtml = buildStandaloneSeoHtml(postObj, slug);
 
