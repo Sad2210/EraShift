@@ -119,39 +119,4 @@
       ]
     }
   }
-
-  {
-    "id": "custom-welcome-daily-1",
-    "section": "daily",
-    "date": "2026-12-22",
-    "tag": {
-      "en": "Editor's Note",
-      "hi": "संपादक की ओर से",
-      "ur": "ایڈیٹر کا پیغام"
-    },
-    "title": {
-      "en": "Welcome to EraShift Daily Updates — Your Own Publishing Feed",
-      "hi": "EraShift दैनिक अपडेट में आपका स्वागत है",
-      "ur": "EraShift یومیہ اپ ڈیٹس میں خوش آمدید"
-    },
-    "summary": {
-      "en": "You can now publish your own daily news and articles right at the top of EraShift by editing only posts.json—no coding needed.",
-      "hi": "अब आप बिना कोडिंग के सिर्फ़ posts.json में अपनी रोज़ाना की ख़बरें जोड़ सकते हैं।",
-      "ur": "اب آپ بغیر کوڈنگ کے صرف posts.json میں اپنی روزانہ کی خبریں شامل کر سکتے ہیں۔"
-    },
-    "body": {
-      "en": [
-        "Every post you add to posts.json automatically appears at the very top of its chosen section on www.erashift.surf.",
-        "Open post-generator.html in your browser, fill out your headline and story in English, Hindi, or Urdu, copy the generated block, and paste it inside posts.json on GitHub."
-      ],
-      "hi": [
-        "आप posts.json में जो भी नया लेख जोड़ेंगे, वह अपने-आप चुने गए सेक्शन में सबसे ऊपर दिखाई देगा।",
-        "बस post-generator.html खोलें, अपना शीर्षक और लेख भरें, कॉपी करें और GitHub पर posts.json में पेस्ट कर दें।"
-      ],
-      "ur": [
-        "آپ posts.json میں جو بھی نئی خبر شامل کریں گے وہ خودکار طور پر منتخب سیکشن میں سب سے اوپر دکھائی دے گی۔",
-        "بس post-generator.html کھولیں، اپنا عنوان اور مضمون لکھیں، کاپی کریں اور GitHub پر posts.json میں پیسٹ کر دیں۔"
-      ]
-    }
-  }
 ]
