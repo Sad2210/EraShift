@@ -494,7 +494,9 @@
       const en = parseBodyToHtmlAndToc(postObj.body.en);
       const hi = parseBodyToHtmlAndToc(postObj.body.hi);
       const ur = parseBodyToHtmlAndToc(postObj.body.ur);
-      const words = postObj.body.en.join(" ").trim().split(/\s+/).filter(Boolean).length;
+      const primaryBodyText = (postObj.body.en && postObj.body.en.length ? postObj.body.en : (postObj.body.hi || postObj.body.ur || [])).join(" ").trim();
+      const words = Math.max(1, primaryBodyText.split(/\s+/).filter(Boolean).length);
+      const isoDateTime = /^\d{4}-\d{2}-\d{2}$/.test(postObj.date) ? `${postObj.date}T09:00:00+05:30` : new Date().toISOString();
       const readMins = Math.max(1, Math.round(words / 210));
       const metaDesc = postObj.summary.en.slice(0, 158);
       const titleEn = postObj.title.en;
@@ -508,8 +510,8 @@
         "headline": titleEn,
         "description": metaDesc,
         "image": coverAbs,
-        "datePublished": postObj.date,
-        "dateModified": postObj.date,
+        "datePublished": isoDateTime,
+        "dateModified": isoDateTime,
         "wordCount": words,
         "articleSection": sec.name,
         "inLanguage": ["en", "hi", "ur"],
@@ -592,7 +594,8 @@
   <meta property="og:image" content="${coverAbs}" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="675" />
-  <meta property="article:published_time" content="${postObj.date}" />
+  <meta property="article:published_time" content="${isoDateTime}" />
+  <meta property="article:modified_time" content="${isoDateTime}" />
   <meta property="article:section" content="${esc(sec.name)}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${esc(titleEn)}" />
