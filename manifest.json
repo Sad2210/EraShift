@@ -1,16 +1,37 @@
 {
-  "name": "EraShift \u2014 Beyond Time. Across Worlds. Through Knowledge.",
+  "name": "EraShift — Beyond Time. Across Worlds. Through Knowledge.",
   "short_name": "EraShift",
-  "description": "Multilingual cosmic portal for AI, World History A\u2013Z (195 countries), Psychology, Cricket, Crypto & $ERA Airdrop, Trivia, World News, and Singularity Drift.",
-  "start_url": "/index.html",
+  "description": "Trilingual cosmic portal (EN / हिन्दी / اردو) for Spiritual, Healthy Lifestyle, AI, World History A–Z, Psychology, Cricket, Crypto, Forex, and World News.",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#050816",
   "theme_color": "#050816",
   "icons": [
     {
-      "src": "assets/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
+      "src": "/assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

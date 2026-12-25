@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>EraShift SEO Post Generator — JSON + Static Article HTML</title>
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/icons/favicon-64.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="stylesheet" href="assets/styles.css" />
+  <link rel="stylesheet" href="assets/styles.css?v=20261225a" />
 </head>
 <body class="antialiased bg-[#050816] text-slate-100 min-h-screen py-10 px-4">
   <main class="max-w-3xl mx-auto space-y-6">
@@ -86,7 +87,7 @@
           <span>Embed photo directly inside HTML file (no separate image upload needed; otherwise download &amp; upload to <code>assets/images/</code> for best Google Discover &amp; WhatsApp preview)</span>
         </label>
         <div id="pg-photo-preview-wrap" class="hidden space-y-1.5">
-          <img id="pg-photo-preview" src="" alt="Cover preview" class="w-full max-w-md h-40 object-cover rounded-2xl border border-white/15 shadow" />
+          <img id="pg-photo-preview" src="" alt="Cover preview" width="1200" height="675" decoding="async" class="w-full max-w-md h-40 object-cover rounded-2xl border border-white/15 shadow" />
           <p id="pg-photo-meta" class="text-[11px] text-emerald-300"></p>
         </div>
       </div>
@@ -357,7 +358,7 @@
           "@type": "Organization",
           "name": "EraShift",
           "url": DOMAIN,
-          "logo": { "@type": "ImageObject", "url": `${DOMAIN}/assets/favicon.svg` }
+          "logo": { "@type": "ImageObject", "url": `${DOMAIN}/assets/logo.png` }
         },
         "mainEntityOfPage": { "@type": "WebPage", "@id": url }
       };
@@ -392,7 +393,7 @@
               "name": f.q,
               "acceptedAnswer": { "@type": "Answer", "text": f.a }
             }))
-          })}<\/script>`
+          }).replace(/<\//g, "<\\/")}<\/script>`
         : "";
 
       const faqHtmlBlock = (faqs && faqs.length)
@@ -409,7 +410,8 @@
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
   <link rel="canonical" href="${url}" />
   <link rel="alternate" type="application/rss+xml" title="EraShift RSS Feed" href="${DOMAIN}/rss.xml" />
-  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/icons/favicon-64.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#030712" />
   <meta property="og:type" content="article" />
@@ -418,6 +420,8 @@
   <meta property="og:description" content="${esc(metaDesc)}" />
   <meta property="og:url" content="${url}" />
   <meta property="og:image" content="${coverAbs}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="675" />
   <meta property="article:published_time" content="${postObj.date}" />
   <meta property="article:section" content="${esc(sec.name)}" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -433,7 +437,7 @@
   <\/script>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_PUB}" crossorigin="anonymous"><\/script>
   <script type="application/ld+json">${JSON.stringify(articleLd).replace(/<\//g, "<\\/")}<\/script>
-  <script type="application/ld+json">${JSON.stringify(breadcrumbLd).replace(/<\//g, "<\\/")}<\/script>
+  <script type="application/ld+json">${JSON.stringify(breadcrumbLd).replace(/<\//g, "<\\/")}<\/script>${faqLdScript}
   <script src="https://cdn.tailwindcss.com"><\/script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -448,7 +452,7 @@
   <header class="sticky top-0 z-40 backdrop-blur-xl bg-slate-950/85 border-b border-white/10">
     <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <a href="/" class="flex items-center gap-2.5 text-white font-display font-bold text-lg tracking-wide">
-        <span class="w-8 h-8 rounded-full bg-gradient-to-tr from-violet-600 to-amber-400 flex items-center justify-center text-xs shadow">ES</span>
+        <img decoding="async" src="/assets/icons/nav-logo.png" alt="EraShift Logo" width="36" height="36" class="w-9 h-9 rounded-xl object-cover ring-1 ring-amber-400/40 shadow" />
         <span>EraShift</span>
       </a>
       <nav class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-300">
