@@ -95,9 +95,33 @@
       <div class="space-y-2 pt-2 border-t border-white/10">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="text-xs font-bold uppercase tracking-wider text-emerald-300">FAQ Section — Optional (Auto Google FAQPage Rich Schema)</div>
-          <span class="text-[11px] text-slate-400">Format: <code>Q: Question?</code> on one line, <code>A: Answer.</code> on next</span>
+          <span class="text-[11px] text-slate-400">Supports <code>Q:/A:</code>, <code>सवाल:/जवाब:</code>, <code>प्रश्न:/उत्तर:</code>, <code>سوال:/جواب:</code>, or numbered <code>**1. Q:**</code></span>
         </div>
-        <textarea id="pg-faqs" rows="4" placeholder="Q: What is the best time to follow this routine?&#10;A: Morning works best for most people because it is easier to stay consistent.&#10;&#10;Q: How long until I see results?&#10;A: Give it 2 to 4 weeks of steady daily practice." class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-white/15 text-sm text-white"></textarea>
+        <textarea id="pg-faqs" rows="5" placeholder="Q: What is the best time to follow this routine?&#10;A: Morning works best for most people because it is easier to stay consistent.&#10;&#10;Q: How long until I see results?&#10;A: Give it 2 to 4 weeks of steady daily practice." class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-white/15 text-sm text-white"></textarea>
+        <p id="pg-faq-status" class="text-[11px] text-emerald-300 mt-1.5 hidden"></p>
+      </div>
+
+      <!-- Optional Video Embed -->
+      <div class="p-4 rounded-2xl bg-sky-950/20 border border-sky-400/25 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-bold text-sky-300">🎬 Video Embed — Optional (YouTube, Shorts, or Direct .mp4 URL)</div>
+          <span class="text-[11px] text-slate-400">Auto-embeds a responsive 16:9 player inside the article</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input id="pg-video-url" type="url" placeholder="https://www.youtube.com/watch?v=... or https://.../video.mp4" class="sm:col-span-2 w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-white/15 text-sm text-white" />
+          <input id="pg-video-caption" type="text" placeholder="Video title / caption (optional)" class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-white/15 text-sm text-white" />
+        </div>
+        <p id="pg-video-status" class="text-[11px] text-emerald-300 hidden"></p>
+      </div>
+
+      <!-- Optional Useful / Official Links -->
+      <div class="p-4 rounded-2xl bg-amber-950/20 border border-amber-400/25 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-bold text-amber-300">🔗 Useful &amp; Official Links — Optional (One per line)</div>
+          <span class="text-[11px] text-slate-400">Format: <code>Label | https://example.com</code> or <code>[Label](https://...)</code> or plain URL</span>
+        </div>
+        <textarea id="pg-links" rows="3" placeholder="Official Portal | https://cmkamal.up.gov.in&#10;PFMS Payment Status | https://pfms.gov.in" class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-white/15 text-sm text-white"></textarea>
+        <p id="pg-links-status" class="text-[11px] text-emerald-300 hidden"></p>
       </div>
 
       <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-violet-600 hover:from-amber-400 hover:to-violet-500 text-white font-bold text-sm shadow-lg">
@@ -198,24 +222,160 @@
 
     function parseFaqPairs(rawFaq) {
       const pairs = [];
-      const lines = String(rawFaq || "").replace(/\r\n/g, "\n").split("\n").map(l => l.trim()).filter(Boolean);
+      const rawLines = String(rawFaq || "").replace(/\r\n/g, "\n").split("\n");
       let curQ = null, curA = [];
-      for (const line of lines) {
-        if (/^(?:###\s*)?Q\s*[:\-]\s*/i.test(line)) {
+
+      function cleanMd(s) {
+        return String(s || "")
+          .replace(/^\s*#{1,6}\s*/, "")
+          .replace(/\*\*/g, "")
+          .replace(/__/g, "")
+          .trim();
+      }
+
+      const qPrefixRe = /^(?:(?:\d+|Q\d+|A\d+)\s*[\.\)\-:]\s*)?(?:Q(?:uestion)?\s*\d*|सवाल\s*\d*|प्रश्न\s*\d*|سوال\s*\d*)\s*[:\-–—\.]\s*/i;
+      const aPrefixRe = /^(?:A(?:nswer|ns)?\s*\d*|जवाब\s*\d*|उत्तर\s*\d*|جواب\s*\d*)\s*[:\-–—\.]\s*/i;
+      const faqHeaderRe = /^(?:##+\s*)?.*?(?:अक्सर पूछे जाने वाले सवाल|frequently asked questions|\(FAQ\)|^FAQ\b)/i;
+
+      for (const rawLine of rawLines) {
+        const trimmed = rawLine.trim();
+        if (!trimmed) continue;
+        const clean = cleanMd(trimmed);
+        if (!clean) continue;
+
+        // Skip pasted FAQ section title headings (e.g. "## **CM कमल योजना से जुड़े अक्सर पूछे जाने वाले सवाल (FAQ)**")
+        if (faqHeaderRe.test(clean) && !/[?؟]\s*$/.test(clean) && !qPrefixRe.test(clean)) {
+          continue;
+        }
+
+        if (qPrefixRe.test(clean)) {
           if (curQ && curA.length) pairs.push({ q: curQ, a: curA.join(" ") });
-          curQ = line.replace(/^(?:###\s*)?Q\s*[:\-]\s*/i, "").trim();
+          curQ = clean.replace(qPrefixRe, "").trim();
           curA = [];
-        } else if (/^A\s*[:\-]\s*/i.test(line)) {
-          curA.push(line.replace(/^A\s*[:\-]\s*/i, "").trim());
+        } else if (aPrefixRe.test(clean)) {
+          const ansText = clean.replace(aPrefixRe, "").trim();
+          if (ansText) curA.push(ansText);
+        } else if (!curQ && /[?؟]\s*$/.test(clean)) {
+          curQ = clean.replace(/^\d+\s*[\.\)\-:]\s*/, "").trim();
+          curA = [];
+        } else if (curQ && curA.length > 0 && (/^\d+\s*[\.\)\-:]\s*/.test(clean) || /[?؟]\s*$/.test(clean))) {
+          pairs.push({ q: curQ, a: curA.join(" ") });
+          curQ = clean.replace(/^\d+\s*[\.\)\-:]\s*/, "").trim();
+          curA = [];
         } else if (curQ) {
-          curA.push(line);
+          curA.push(clean);
         }
       }
       if (curQ && curA.length) pairs.push({ q: curQ, a: curA.join(" ") });
       return pairs;
     }
 
-        let uploadedPhotoDataUrl = "";
+        
+    
+    function parseVideoEmbed(rawUrl, caption) {
+      const u = String(rawUrl || "").trim();
+      if (!u) return null;
+      let m = u.match(/(?:youtube\.com\/(?:watch\?.*?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      if (m) {
+        return {
+          type: "youtube",
+          id: m[1],
+          url: u,
+          embedUrl: "https://www.youtube-nocookie.com/embed/" + m[1],
+          caption: String(caption || "").trim()
+        };
+      }
+      if (/^https?:\/\/.+\.(mp4|webm|ogg)(\?.*)?$/i.test(u)) {
+        return {
+          type: "mp4",
+          url: u,
+          caption: String(caption || "").trim()
+        };
+      }
+      return null;
+    }
+
+    function parseUsefulLinks(rawText) {
+      const links = [];
+      const lines = String(rawText || "").replace(/\r\n/g, "\n").split("\n").map(l => l.trim()).filter(Boolean);
+      for (const line of lines) {
+        let label = "", url = "";
+        const md = line.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+        if (md) {
+          label = md[1].trim();
+          url = md[2].trim();
+        } else if (line.includes("|")) {
+          const parts = line.split("|");
+          label = parts[0].trim();
+          url = parts.slice(1).join("|").trim();
+        } else {
+          const mUrl = line.match(/(https?:\/\/\S+)/);
+          if (mUrl) {
+            url = mUrl[1].replace(/[),.;]+$/, "");
+            label = line.replace(mUrl[0], "").replace(/[\-–—:\s]+$/, "").replace(/^[\-\*•\d\.\)\s]+/, "").trim();
+          }
+        }
+        if (url && /^https?:\/\//i.test(url)) {
+          if (!label) {
+            try { label = new URL(url).hostname.replace(/^www\./, ""); } catch (e) { label = url; }
+          }
+          links.push({ label, url });
+        }
+      }
+      return links;
+    }
+
+    const videoInputEl = document.getElementById("pg-video-url");
+    const videoCapEl = document.getElementById("pg-video-caption");
+    const videoStatusEl = document.getElementById("pg-video-status");
+    if (videoInputEl && videoStatusEl) {
+      videoInputEl.addEventListener("input", function() {
+        const v = parseVideoEmbed(this.value, videoCapEl ? videoCapEl.value : "");
+        if (v) {
+          videoStatusEl.textContent = v.type === "youtube"
+            ? "✅ YouTube video detected — responsive 16:9 player will be embedded!"
+            : "✅ Direct video file detected — HTML5 video player will be embedded!";
+          videoStatusEl.className = "text-[11px] text-emerald-300";
+          videoStatusEl.classList.remove("hidden");
+        } else if (this.value.trim()) {
+          videoStatusEl.textContent = "⚠️ Enter a valid YouTube link (watch / youtu.be / shorts) or direct .mp4/.webm URL.";
+          videoStatusEl.className = "text-[11px] text-amber-300";
+          videoStatusEl.classList.remove("hidden");
+        } else {
+          videoStatusEl.classList.add("hidden");
+        }
+      });
+    }
+
+    const linksInputEl = document.getElementById("pg-links");
+    const linksStatusEl = document.getElementById("pg-links-status");
+    if (linksInputEl && linksStatusEl) {
+      linksInputEl.addEventListener("input", function() {
+        const ls = parseUsefulLinks(this.value);
+        if (ls.length > 0) {
+          linksStatusEl.textContent = "✅ " + ls.length + " link" + (ls.length > 1 ? "s" : "") + " detected — Useful & Official Links card will be included!";
+          linksStatusEl.classList.remove("hidden");
+        } else {
+          linksStatusEl.classList.add("hidden");
+        }
+      });
+    }
+
+    const faqInputEl = document.getElementById("pg-faqs");
+    const faqStatusEl = document.getElementById("pg-faq-status");
+    if (faqInputEl && faqStatusEl) {
+      faqInputEl.addEventListener("input", function() {
+        const detected = parseFaqPairs(this.value);
+        if (detected.length > 0) {
+          faqStatusEl.textContent = "✅ " + detected.length + " FAQ" + (detected.length > 1 ? "s" : "") + " detected — Visible FAQ Accordion + Google FAQPage JSON-LD will be included!";
+          faqStatusEl.classList.remove("hidden");
+        } else {
+          faqStatusEl.classList.add("hidden");
+        }
+      });
+    }
+
+    let uploadedPhotoDataUrl = "";
     let uploadedPhotoBlob = null;
     let lastPhotoFilename = "";
 
@@ -328,7 +488,7 @@
       return { html: htmlParts.join("\n"), tocHtml };
     }
 
-    function buildStandaloneSeoHtml(postObj, slug, faqs = [], photoOpts = null) {
+    function buildStandaloneSeoHtml(postObj, slug, faqs = [], photoOpts = null, videoInfo = null, usefulLinks = []) {
       const sec = SECTION_META[postObj.section] || { name: postObj.section, page: "/" };
       const url = `${DOMAIN}/articles/${postObj.section}/${slug}`;
       const en = parseBodyToHtmlAndToc(postObj.body.en);
@@ -394,6 +554,16 @@
               "acceptedAnswer": { "@type": "Answer", "text": f.a }
             }))
           }).replace(/<\//g, "<\\/")}<\/script>`
+        : "";
+
+      const videoHtmlBlock = videoInfo
+        ? (videoInfo.type === "youtube"
+            ? `<section id="article-video" class="my-6 rounded-2xl overflow-hidden border border-white/10 bg-slate-900/75 shadow-lg"><div class="relative w-full" style="padding-top:56.25%;"><iframe src="${esc(videoInfo.embedUrl)}" title="${esc(videoInfo.caption || titleEn)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen class="absolute inset-0 w-full h-full border-0"></iframe></div>${videoInfo.caption ? `<p class="px-4 py-2.5 text-xs text-slate-300 border-t border-white/10">🎬 ${esc(videoInfo.caption)}</p>` : ""}</section>`
+            : `<section id="article-video" class="my-6 rounded-2xl overflow-hidden border border-white/10 bg-slate-900/75 shadow-lg"><video controls playsinline preload="metadata" class="w-full max-h-[480px] bg-black"><source src="${esc(videoInfo.url)}" /></video>${videoInfo.caption ? `<p class="px-4 py-2.5 text-xs text-slate-300 border-t border-white/10">🎬 ${esc(videoInfo.caption)}</p>` : ""}</section>`)
+        : "";
+
+      const linksHtmlBlock = (usefulLinks && usefulLinks.length)
+        ? `<section id="article-links" class="mt-8 pt-6 border-t border-white/10 space-y-3"><h2 class="text-xl sm:text-2xl font-bold text-white mb-3">🔗 Useful &amp; Official Links</h2><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${usefulLinks.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-900/75 hover:bg-slate-800/90 border border-amber-400/25 hover:border-amber-400/60 transition-colors"><div class="min-w-0"><p class="text-sm font-semibold text-amber-200 truncate">${esc(l.label)}</p><p class="text-[11px] text-slate-400 truncate mt-0.5">${esc(l.url)}</p></div><span class="text-amber-300 text-sm shrink-0">↗</span></a>`).join("")}</div></section>`
         : "";
 
       const faqHtmlBlock = (faqs && faqs.length)
@@ -488,9 +658,11 @@
         <a href="https://x.com/intent/tweet?text=${encodeURIComponent(titleEn)}&url=${encodeURIComponent(url)}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 text-xs font-semibold">Share on X</a>
         <button id="copy-link-btn" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs font-semibold">Copy Link</button>
       </div>
-      <figure class="mb-6 overflow-hidden rounded-2xl border border-white/10 bg-slate-900/60 shadow-lg"><img src="${coverRel}" alt="${esc(titleEn)}" width="1200" height="675" loading="eager" decoding="async" class="w-full h-52 sm:h-72 md:h-80 object-cover" /></figure>
+      <figure class="mb-6 overflow-hidden rounded-2xl border border-white/10 bg-slate-900/60 shadow-lg"><img fetchpriority="high" src="${coverRel}" alt="${esc(titleEn)}" width="1200" height="675" loading="eager" decoding="async" class="w-full h-52 sm:h-72 md:h-80 object-cover" /></figure>
       ${tocBlock}
+      ${videoHtmlBlock}
       <div id="article-content" class="max-w-none text-base">${en.html}</div>
+      ${linksHtmlBlock}
       ${faqHtmlBlock}
       <div class="mt-10 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
         <a href="${sec.page}" class="px-4 py-2 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-amber-200 font-semibold">← More in ${esc(sec.name)}</a>
@@ -560,9 +732,13 @@
       const bUrRaw = splitParas(document.getElementById("pg-body-ur").value);
       const slug = slugify(tEn);
 
+      const faqsParsed = parseFaqPairs(document.getElementById("pg-faqs") ? document.getElementById("pg-faqs").value : "");
       const postObj = {
         id: "custom-" + sec + "-" + Date.now(),
         slug: slug,
+        staticPath: `/articles/${sec}/${slug}`,
+        isCustom: true,
+        keepOriginal: true,
         section: sec,
         date: date,
         tag: { en: tag, hi: tag, ur: tag },
@@ -577,7 +753,8 @@
 
       const url = `${DOMAIN}/articles/${sec}/${slug}`;
       lastGeneratedFilename = `${slug}.html`;
-      const faqs = parseFaqPairs(document.getElementById("pg-faqs") ? document.getElementById("pg-faqs").value : "");
+      const faqs = faqsParsed;
+      if (faqs.length) postObj.faqs = faqs;
       const embedPhoto = !!(document.getElementById("pg-photo-embed") && document.getElementById("pg-photo-embed").checked);
       let photoOpts = null;
       const photoOutCard = document.getElementById("pg-photo-out-card");
@@ -597,7 +774,14 @@
       } else if (photoOutCard) {
         photoOutCard.classList.add("hidden");
       }
-      lastGeneratedHtml = buildStandaloneSeoHtml(postObj, slug, faqs, photoOpts);
+      const videoInfo = parseVideoEmbed(
+        document.getElementById("pg-video-url") ? document.getElementById("pg-video-url").value : "",
+        document.getElementById("pg-video-caption") ? document.getElementById("pg-video-caption").value : ""
+      );
+      const usefulLinks = parseUsefulLinks(document.getElementById("pg-links") ? document.getElementById("pg-links").value : "");
+      if (videoInfo) postObj.videoUrl = videoInfo.url;
+      if (usefulLinks.length) postObj.links = usefulLinks;
+      lastGeneratedHtml = buildStandaloneSeoHtml(postObj, slug, faqs, photoOpts, videoInfo, usefulLinks);
 
       document.getElementById("pg-seo-path").textContent = `articles/${sec}/${slug}.html`;
       document.getElementById("pg-output").textContent = JSON.stringify(postObj, null, 2) + ",";
