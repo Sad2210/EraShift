@@ -444,6 +444,18 @@ function getArticleThumb(secId, art) {
 
 const SECTIONS = [
   {
+    id: "daily",
+    accent: "from-sky-400 via-blue-500 to-indigo-600",
+    border: "border-sky-400/25 hover:border-sky-400/60",
+    icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>`,
+    title: { en: "Daily Updates", hi: "दैनिक अपडेट", ur: "یومیہ اپ ڈیٹس" },
+    desc: {
+      en: "Daily briefings, breaking updates & 30 curated historical milestones in EN, HI & UR.",
+      hi: "दैनिक समाचार, प्रमुख अपडेट और 30 चुनिंदा ऐतिहासिक मील के पत्थर।",
+      ur: "یومیہ خبریں، اہم اپ ڈیٹس اور 30 منتخب تاریخی سنگِ میل۔"
+    }
+  },
+  {
     id: "ai",
     accent: "from-cyan-400 to-blue-600",
     border: "hover:border-cyan-400/50",
@@ -527,7 +539,7 @@ const SECTIONS = [
       ur: "دسمبر 2026 کی اہم عالمی خبریں، ماحولیات اور بین الاقوامی حالات۔"
     }
   },
-      {
+  {
     id: "spiritual",
     accent: "from-amber-400 via-orange-500 to-violet-600",
     border: "hover:border-amber-400/55",
@@ -562,19 +574,6 @@ const SECTIONS = [
       hi: "सिंगुलैरिटी ड्रिफ्ट खेलें — ब्लैक होल से बचें और क्रोनो-ऑर्ब जीतें।",
       ur: "سنگولیرٹی ڈرفٹ کھیلیں — بلیک ہول سے بچیں اور کرونو آربز جمع کریں۔"
     }
-  }
-,
-  {
-    id: "daily",
-    accent: "from-sky-400 via-blue-500 to-indigo-600",
-    border: "border-sky-400/25 hover:border-sky-400/60",
-    icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>`,
-    title: { en: "Daily Updates", hi: "दैनिक अपडेट", ur: "یومیہ اپ ڈیٹس" },
-    desc: {
-      en: "Daily briefings, breaking updates & 30 curated historical milestones in EN, HI & UR.",
-      hi: "दैनिक समाचार, प्रमुख अपडेट और 30 चुनिंदा ऐतिहासिक मील के पत्थर।",
-      ur: "یومیہ خبریں، اہم اپ ڈیٹس اور 30 منتخب تاریخی سنگِ میل۔"
-    }
   },
   {
     id: "forex",
@@ -599,8 +598,7 @@ const SECTIONS = [
       hi: "दुनिया भर की लाइव ट्रेंडिंग ख़बरें और 30 प्रसिद्ध वायरल पल।",
       ur: "دنیا بھر کی لائیو ٹرینڈنگ خبریں اور 30 مشہور وائرل لمحات۔"
     }
-  }
-,
+  },
   {
     id: "health",
     accent: "from-emerald-400 via-green-500 to-cyan-500",
@@ -4267,7 +4265,7 @@ function expandArticleBody(secId, art, lang) {
   const raw = (art.body && Array.isArray(art.body[lang])) ? art.body[lang] : [];
   const wordCount = raw.join(" ").trim().split(/\s+/).filter(Boolean).length;
   // Already long-form (e.g., 1,500+ word health guides or custom long posts) -> return verbatim
-  if (wordCount >= 220 || secId === "health" || secId.startsWith("country_")) return raw;
+  if (art.isCustom || art.keepOriginal || (art.id && String(art.id).startsWith("custom-")) || wordCount >= 220 || secId === "health" || secId.startsWith("country_")) return raw;
 
   const ctxAll = SECTION_LONGFORM_CTX[secId] || SECTION_LONGFORM_CTX.news;
   const [domain, focus, action] = ctxAll[lang] || ctxAll.en;
