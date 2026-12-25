@@ -139,3 +139,26 @@
     html[lang="ur"] .article-prose p {
       line-height: 2.35;
     }
+
+    /* Performance & Mobile Lag Optimization */
+    @media (max-width: 768px) {
+      .glass-card {
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        background: rgba(11, 15, 34, 0.86);
+      }
+    }
+
+    .portal-card {
+      content-visibility: auto;
+      contain-intrinsic-size: 1px 280px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }

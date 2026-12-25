@@ -2281,7 +2281,8 @@ function initCosmos() {
   cosmosW = cosmosCanvas.width = window.innerWidth;
   cosmosH = cosmosCanvas.height = window.innerHeight;
 
-  stars = Array.from({ length: 170 }, () => ({
+  const isMobileViewport = cosmosW < 768;
+  stars = Array.from({ length: isMobileViewport ? 70 : 160 }, () => ({
     x: Math.random() * cosmosW,
     y: Math.random() * cosmosH,
     r: Math.random() * 1.6 + 0.3,
@@ -2294,7 +2295,8 @@ function initCosmos() {
   galaxyParticles = [];
   const arms = 3;
   const maxR = Math.min(cosmosW, cosmosH) * 0.42;
-  for (let i = 0; i < 240; i++) {
+  const galCount = isMobileViewport ? 95 : 220;
+  for (let i = 0; i < galCount; i++) {
     const arm = i % arms;
     const dist = Math.pow(Math.random(), 0.75) * maxR;
     const spread = (Math.random() - 0.5) * 0.55;
@@ -2358,7 +2360,14 @@ function updateCosmicBadge() {
   if (el) el.textContent = UI[state.lang].cosmicStatus[state.cosmicMode] || UI[state.lang].cosmicStatus.galaxy;
 }
 
+let lastCosmosFrameTime = 0;
+const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function drawCosmos(time) {
+  if (cosmosW < 768 && lastCosmosFrameTime && (time - lastCosmosFrameTime) < 35) {
+    if (!document.hidden && cosmosRunning && !prefersReducedMotion) cosmosRafId = requestAnimationFrame(drawCosmos);
+    return;
+  }
+  lastCosmosFrameTime = time;
   cosmosCtx.fillStyle = "#04050d";
   cosmosCtx.fillRect(0, 0, cosmosW, cosmosH);
 
@@ -2448,7 +2457,7 @@ function drawCosmos(time) {
     cosmosCtx.stroke();
   }
 
-  if (!document.hidden && cosmosRunning) cosmosRafId = requestAnimationFrame(drawCosmos);
+  if (!document.hidden && cosmosRunning && !prefersReducedMotion) cosmosRafId = requestAnimationFrame(drawCosmos);
 }
 
 window.addEventListener("mousemove", (e) => {
@@ -3858,11 +3867,11 @@ function renderHistoryPage() {
           <!-- Country Hero Header with Flag Cover Photo -->
           <div class="glass-card rounded-3xl overflow-hidden border-amber-400/30">
             <div class="relative h-40 sm:h-56 w-full bg-slate-900 overflow-hidden border-b border-white/10">
-              <img src="${getCountryFlagUrl(c.flag, 1280)}" alt="${escapeAttr(c.name[state.lang] || c.name.en)} Flag" loading="eager" decoding="async" onerror="this.onerror=null;this.src='assets/images/history.jpg';" class="w-full h-full object-cover" />
+              <img src="${getCountryFlagUrl(c.flag, 1280)}" alt="${escapeAttr(c.name[state.lang] || c.name.en)} Flag" width="1280" height="853" loading="eager" decoding="async" fetchpriority="high" onerror="this.onerror=null;this.src='assets/images/history.jpg';" class="w-full h-full object-cover" />
               <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/50 to-slate-950/15"></div>
               <div class="absolute bottom-4 left-5 right-5 flex flex-wrap items-end justify-between gap-3">
                 <div class="flex items-center gap-3.5">
-                  <img src="${getCountryFlagUrl(c.flag, 160)}" alt="" loading="eager" onerror="this.style.display='none';" class="w-12 h-8 sm:w-14 sm:h-10 rounded-lg object-cover border border-white/25 shadow-lg" />
+                  <img src="${getCountryFlagUrl(c.flag, 160)}" alt="" width="56" height="40" loading="eager" decoding="async" onerror="this.style.display='none';" class="w-12 h-8 sm:w-14 sm:h-10 rounded-lg object-cover border border-white/25 shadow-lg" />
                   <div>
                     <div class="flex items-center gap-2">
                       <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/25 text-amber-200 border border-amber-400/40 backdrop-blur-sm">${c.letter}</span>
@@ -4064,7 +4073,7 @@ function renderHistoryPage() {
           ${filtered.map(c => `
             <button data-country="${c.id}" class="glass-card rounded-2xl overflow-hidden text-start flex flex-col justify-between group hover:border-amber-400/50">
               <div class="relative h-32 w-full bg-slate-900 overflow-hidden border-b border-white/10">
-                <img src="${getCountryFlagUrl(c.flag, 640)}" alt="${escapeAttr(c.name[state.lang] || c.name.en)} Flag" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/images/history.jpg';" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <img src="${getCountryFlagUrl(c.flag, 640)}" alt="${escapeAttr(c.name[state.lang] || c.name.en)} Flag" width="640" height="427" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/images/history.jpg';" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent"></div>
                 <span class="absolute top-2.5 right-2.5 w-7 h-7 rounded-lg bg-slate-950/80 border border-amber-400/45 text-amber-300 text-xs font-bold flex items-center justify-center backdrop-blur-sm">${c.letter}</span>
                 <div class="absolute bottom-2.5 left-3.5 right-3.5">
@@ -4357,11 +4366,9 @@ function expandArticleBody(secId, art, lang) {
   }
   return [
     ...raw,
-    `## Why This Topic Matters\nLooking closely at ${title} (${tag}${dateStr ? " • " + dateStr : ""}) helps put a fast-moving part of ${domain} into clearer perspective. Major developments rarely appear out of nowhere; they grow out of accumulated shifts, incentives, and earlier milestones. When you view this story as part of a larger timeline, it becomes much easier to see how ${focus} reinforce one another over time.`,
-    `## Background & Key Drivers\nShort headlines capture what happened in the moment, while the deeper context explains why it happened—and why it keeps returning to the conversation. Across ${domain}, meaningful shifts usually rest on three layers: the underlying foundation built over previous years, the immediate catalyst that drew public attention, and the practical ripple effects felt by everyday people, teams, and decision-makers.`,
-    `## Real-World Impact & What to Watch Next\nEarly reactions to big announcements or turning points are often louder than the long-term reality. Over the coming months, the clearest signals around ${title} will come from verified follow-up data, consistent adoption, and official updates rather than one-day commentary. Comparing how stakeholders adapt—rather than relying on a single snapshot—gives a far more reliable read on where things are headed.`,
-    `## Practical Takeaway for Readers\nA steady, grounded habit when following ${domain} is to ${action}. If you want to remember the core lesson from ${title}, note three quick points: the exact fact and date, the main group or system most affected, and the next concrete milestone worth checking. Keeping that simple frame turns scattered updates into lasting knowledge you can actually use.`,
-    `## Bottom Line\nTaken together, ${title} underscores how durable understanding in ${domain} comes from pairing timely facts with calm, structured context. EraShift brings these elements together so you can read past the surface summary and evaluate every major story with clarity and confidence.`
+    `## What Stands Out\nStrip away the noise around ${title} (${tag}${dateStr ? " • " + dateStr : ""}) and the real story is surprisingly grounded. Changes across ${domain} rarely appear out of thin air—they build up through real habits, incentives, and earlier turning points.`,
+    `## Everyday Impact\nHeadlines move fast, yet what lasts is how ordinary people, builders, and communities adjust once the initial buzz settles. Keeping an eye on ${focus} gives you a much clearer read than chasing one-day reactions.`,
+    `## Practical Next Step\nA useful habit here is to ${action}. Pair verified updates with calm context and you'll spot which trends actually stick.`
   ];
 }
 
