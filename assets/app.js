@@ -571,9 +571,9 @@ const SECTIONS = [
     icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>`,
     title: { en: "Daily Updates", hi: "दैनिक अपडेट", ur: "یومیہ اپ ڈیٹس" },
     desc: {
-      en: "Live global daily briefings + 30 famous historical milestones in EN, HI & UR.",
-      hi: "लाइव दैनिक समाचार + 30 प्रसिद्ध ऐतिहासिक मील के पत्थर।",
-      ur: "لائیو یومیہ خبریں + 30 مشہور تاریخی سنگِ میل۔"
+      en: "Daily briefings, breaking updates & 30 curated historical milestones in EN, HI & UR.",
+      hi: "दैनिक समाचार, प्रमुख अपडेट और 30 चुनिंदा ऐतिहासिक मील के पत्थर।",
+      ur: "یومیہ خبریں، اہم اپ ڈیٹس اور 30 منتخب تاریخی سنگِ میل۔"
     }
   },
   {
@@ -2172,12 +2172,6 @@ const state = {
   liveAiSource: "ALL",
   liveAiUpdatedAt: null,
   liveAiLoadedOnce: false,
-  liveDailyItems: [],
-  liveDailyLoading: false,
-  liveDailyError: false,
-  liveDailySource: "ALL",
-  liveDailyUpdatedAt: null,
-  liveDailyLoadedOnce: false,
   liveForexRates: [],
   liveForexItems: [],
   liveForexLoading: false,
@@ -3125,11 +3119,6 @@ function ensureLiveTimers(kind) {
 }
 
 /* --- Live Daily Updates, Live Forex Rates/News & Live Trending Engines --- */
-const LIVE_DAILY_FEEDS = [
-  { id: "bbc-top", name: "BBC Top", url: "https://feeds.bbci.co.uk/news/rss.xml", color: "text-sky-300 border-sky-400/35 bg-sky-500/15" },
-  { id: "npr", name: "NPR World", url: "https://feeds.npr.org/1004/rss.xml", color: "text-amber-300 border-amber-400/35 bg-amber-500/15" },
-  { id: "dw", name: "DW News", url: "https://rss.dw.com/rdf/rss-en-top", color: "text-cyan-300 border-cyan-400/35 bg-cyan-500/15" }
-];
 const LIVE_FOREX_FEEDS = [
   { id: "fxstreet", name: "FXStreet", url: "https://www.fxstreet.com/rss/news", color: "text-emerald-300 border-emerald-400/35 bg-emerald-500/15" },
   { id: "investing", name: "Investing Forex", url: "https://www.investing.com/rss/news_1.rss", color: "text-amber-300 border-amber-400/35 bg-amber-500/15" }
@@ -3152,33 +3141,9 @@ const LIVE_TRENDING_FEEDS = [
   { id: "guardian-int", name: "Guardian Global", url: "https://www.theguardian.com/international/rss", color: "text-cyan-300 border-cyan-400/35 bg-cyan-500/15" }
 ];
 
-let liveDailyTimerId = null, liveForexTimerId = null, liveTrendingTimerId = null;
+let liveForexTimerId = null, liveTrendingTimerId = null;
 
-async function fetchLiveDaily(force = false) {
-  if (state.liveDailyLoading || (state.liveDailyLoadedOnce && !force)) return;
-  state.liveDailyLoading = true; state.liveDailyError = false;
-  if (state.page === "daily") renderAll();
-  let items = [];
-  try {
-    if (window.location && /^https?:/.test(window.location.protocol)) {
-      const r = await fetch("/api/daily", { cache: "no-store" });
-      if (r.ok) { const d = await r.json(); if (d && Array.isArray(d.items)) items = d.items; }
-    }
-  } catch (e) {}
-  if (items.length === 0) {
-    try {
-      const settled = await Promise.allSettled(LIVE_DAILY_FEEDS.map(f => fetchSingleFeedWithFallback(f)));
-      settled.forEach(s => { if (s.status === "fulfilled" && Array.isArray(s.value)) items.push(...s.value); });
-      items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-    } catch (e) {}
-  }
-  state.liveDailyItems = items.slice(0, 24);
-  state.liveDailyError = items.length === 0;
-  state.liveDailyLoadedOnce = true;
-  state.liveDailyUpdatedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  state.liveDailyLoading = false;
-  if (state.page === "daily") renderAll();
-}
+
 
 async function fetchLiveForex(force = false) {
   if (state.liveForexLoading || (state.liveForexLoadedOnce && !force)) return;
@@ -3251,7 +3216,6 @@ async function fetchLiveTrending(force = false) {
 }
 
 function ensureNewLiveTimers(kind) {
-  if (kind === "daily" && !liveDailyTimerId) liveDailyTimerId = setInterval(() => { if (state.page === "daily") fetchLiveDaily(true); }, 3 * 60 * 1000);
   if (kind === "forex" && !liveForexTimerId) liveForexTimerId = setInterval(() => { if (state.page === "forex") fetchLiveForex(true); }, 3 * 60 * 1000);
   if (kind === "trending" && !liveTrendingTimerId) liveTrendingTimerId = setInterval(() => { if (state.page === "trending") fetchLiveTrending(true); }, 3 * 60 * 1000);
 }
@@ -3595,40 +3559,7 @@ function renderArticleSection(secId) {
     `;
   }
 
-    if (secId === "daily") {
-    const visibleDaily = state.liveDailySource === "ALL" ? state.liveDailyItems : state.liveDailyItems.filter(it => it.sourceId === state.liveDailySource);
-    extraTop = `
-      <div class="glass-card rounded-3xl p-5 sm:p-6 mb-8 border-sky-400/35 bg-gradient-to-br from-slate-950/90 via-sky-950/30 to-indigo-950/30 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wider bg-sky-500/20 text-sky-200 border border-sky-400/40"><span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>LIVE DAILY</span>
-            <h3 class="font-display text-lg sm:text-xl font-bold text-white">Live Global Daily Briefings</h3>
-          </div>
-          <div class="flex items-center gap-2 text-xs">
-            ${state.liveDailyUpdatedAt ? `<span class="text-slate-400">${t.liveUpdated}: ${state.liveDailyUpdatedAt}</span>` : ""}
-            <button id="live-daily-refresh-btn" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-sky-500/25 border border-white/15 text-xs font-bold text-white">↻ ${t.liveRefreshBtn}</button>
-          </div>
-        </div>
-        <div class="flex flex-wrap gap-1.5">
-          <button data-daily-src="ALL" class="px-3 py-1 rounded-lg text-xs font-bold ${state.liveDailySource === 'ALL' ? 'bg-sky-500 text-slate-950' : 'bg-slate-900/80 text-slate-300 border border-white/10'}">${t.liveAllSources}</button>
-          ${LIVE_DAILY_FEEDS.map(f => `<button data-daily-src="${f.id}" class="px-3 py-1 rounded-lg text-xs font-semibold ${state.liveDailySource === f.id ? 'bg-violet-600 text-white' : 'bg-slate-900/80 text-slate-300 border border-white/10'}">${f.name}</button>`).join("")}
-        </div>
-        ${state.liveDailyLoading ? `<div class="py-6 text-center text-sm text-slate-300 animate-pulse">🛰️ Loading live daily briefings...</div>` : (state.liveDailyError || visibleDaily.length === 0) ? `<div class="p-4 rounded-2xl bg-slate-950/70 border border-amber-400/25 text-xs text-amber-200">Live daily feed temporarily unreachable — showing 30 famous historical milestones below.</div>` : `
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 max-h-[480px] overflow-y-auto pe-1">
-            ${visibleDaily.slice(0, 12).map(item => `
-              <a href="${escapeAttr(item.link)}" target="_blank" rel="noopener noreferrer" class="rounded-2xl bg-slate-950/80 hover:bg-slate-900/95 border border-white/10 hover:border-sky-400/40 p-4 flex flex-col justify-between gap-2.5 group">
-                <div class="space-y-2">
-                  <div class="flex items-center justify-between gap-2 text-[11px]"><span class="px-2 py-0.5 rounded-full border font-bold ${item.sourceColor}">${item.sourceName}</span><span class="text-slate-400">${formatTimeAgo(item.pubDate)}</span></div>
-                  <h4 class="font-display text-sm font-bold text-white group-hover:text-sky-200 line-clamp-2" dir="ltr">${escapeAttr(item.title)}</h4>
-                  ${item.summary ? `<p class="text-xs text-slate-400 line-clamp-2" dir="ltr">${escapeAttr(item.summary)}</p>` : ""}
-                </div>
-                <span class="text-[11px] font-bold text-sky-300">${t.liveReadSource}</span>
-              </a>`).join("")}
-          </div>`}
-      </div>
-      <h3 class="font-display text-lg sm:text-xl font-bold text-amber-200 mb-4 urdu-tight">📅 30 Famous Historical Daily Milestones</h3>
-    `;
-  }
+    
 
   if (secId === "forex") {
     const visibleFx = state.liveForexSource === "ALL" ? state.liveForexItems : state.liveForexItems.filter(it => it.sourceId === state.liveForexSource);
@@ -5622,13 +5553,7 @@ function bindPageEvents() {
     });
   }
 
-  if (state.page === "daily") {
-    ensureNewLiveTimers("daily");
-    if (!state.liveDailyLoadedOnce && !state.liveDailyLoading) fetchLiveDaily(false);
-    const rd = document.getElementById("live-daily-refresh-btn");
-    if (rd) rd.addEventListener("click", () => fetchLiveDaily(true));
-    document.querySelectorAll("[data-daily-src]").forEach(btn => btn.addEventListener("click", () => { state.liveDailySource = btn.dataset.dailySrc; renderAll(); }));
-  }
+  
   if (state.page === "forex") {
     ensureNewLiveTimers("forex");
     if (!state.liveForexLoadedOnce && !state.liveForexLoading) fetchLiveForex(false);
