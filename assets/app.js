@@ -433,6 +433,12 @@ const SECTION_COVER_IMAGES = {
 };
 function getArticleThumb(secId, art) {
   if (art && art.image) return art.image;
+  if (art && art.id && typeof STATIC_ARTICLE_PATHS === "object") {
+    const sp = STATIC_ARTICLE_PATHS[secId + ":" + art.id];
+    if (sp && sp.startsWith("articles/")) {
+      return "assets/images/" + sp + ".jpg";
+    }
+  }
   if (secId === "spiritual" && art && art.faith) {
     if (art.faith === "islam") return "assets/images/spiritual-islam.jpg";
     if (art.faith === "christianity") return "assets/images/spiritual-christianity.jpg";
