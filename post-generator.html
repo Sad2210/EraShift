@@ -507,6 +507,7 @@
       const articleLd = {
         "@context": "https://schema.org",
         "@type": "Article",
+        "url": url,
         "headline": titleEn,
         "description": metaDesc,
         "image": coverAbs,
@@ -515,7 +516,7 @@
         "wordCount": words,
         "articleSection": sec.name,
         "inLanguage": ["en", "hi", "ur"],
-        "author": { "@type": "Organization", "name": "EraShift Editorial", "url": DOMAIN },
+        "author": { "@type": "Organization", "name": "EraShift Editorial", "url": `${DOMAIN}/about` },
         "publisher": {
           "@type": "Organization",
           "name": "EraShift",
