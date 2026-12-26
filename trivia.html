@@ -49,14 +49,18 @@
   ]
 }
   </script>
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="assets/styles.css?v=20261225a" />
   <meta name="google-adsense-account" content="ca-pub-9818992528606894" />
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9818992528606894" crossorigin="anonymous"></script>
   <link rel="alternate" type="application/rss+xml" title="EraShift RSS Feed" href="https://www.erashift.surf/rss.xml" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What subjects are covered in EraShift Trivia?", "acceptedAnswer": {"@type": "Answer", "text": "The Trivia section features surprising, verified facts across space, deep oceans, wildlife, human biology, ancient history, food science, and world languages."}}, {"@type": "Question", "name": "Are the trivia articles just one-line facts?", "acceptedAnswer": {"@type": "Answer", "text": "No. Each trivia article explains the real science or history behind the fact in a clear 500+ word read so you understand why it happens."}}, {"@type": "Question", "name": "Are Trivia articles suitable for students and quiz preparation?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. They are great for general knowledge, classroom curiosity, and quiz lovers of all ages."}}, {"@type": "Question", "name": "Can I jump straight to any trivia topic from the hub?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Every card in the Trivia hub links directly to its full standalone article page."}}]}</script>
 </head>
 <body class="antialiased selection:bg-violet-500/30 selection:text-amber-200">
 <!-- Interactive Cosmos Background Canvas -->
@@ -116,6 +120,44 @@
     <!-- Dynamic Page Content -->
     <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10"></main>
 
+
+    <!-- Hub FAQ Section (SEO & User Help) -->
+    <section id="hub-faq" aria-labelledby="hub-faq-heading" class="max-w-7xl w-full mx-auto px-4 sm:px-6 pb-10">
+      <div class="rounded-2xl border border-indigo-400/20 bg-slate-900/55 backdrop-blur-md p-6 sm:p-8 shadow-xl">
+        <h2 id="hub-faq-heading" class="font-display text-xl sm:text-2xl font-bold text-white mb-5">Did You Know? Trivia FAQs</h2>
+        <div class="space-y-3">
+          <details open class="group rounded-xl border border-indigo-400/15 bg-slate-950/60 px-5 py-4 transition hover:border-indigo-400/35">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-white text-sm sm:text-base">
+              <span>What subjects are covered in EraShift Trivia?</span>
+              <span class="shrink-0 text-indigo-300 transition-transform duration-200 group-open:rotate-45 text-lg leading-none">+</span>
+            </summary>
+            <p class="mt-3 text-sm leading-relaxed text-slate-300">The Trivia section features surprising, verified facts across space, deep oceans, wildlife, human biology, ancient history, food science, and world languages.</p>
+          </details>
+          <details class="group rounded-xl border border-indigo-400/15 bg-slate-950/60 px-5 py-4 transition hover:border-indigo-400/35">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-white text-sm sm:text-base">
+              <span>Are the trivia articles just one-line facts?</span>
+              <span class="shrink-0 text-indigo-300 transition-transform duration-200 group-open:rotate-45 text-lg leading-none">+</span>
+            </summary>
+            <p class="mt-3 text-sm leading-relaxed text-slate-300">No. Each trivia article explains the real science or history behind the fact in a clear 500+ word read so you understand why it happens.</p>
+          </details>
+          <details class="group rounded-xl border border-indigo-400/15 bg-slate-950/60 px-5 py-4 transition hover:border-indigo-400/35">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-white text-sm sm:text-base">
+              <span>Are Trivia articles suitable for students and quiz preparation?</span>
+              <span class="shrink-0 text-indigo-300 transition-transform duration-200 group-open:rotate-45 text-lg leading-none">+</span>
+            </summary>
+            <p class="mt-3 text-sm leading-relaxed text-slate-300">Yes. They are great for general knowledge, classroom curiosity, and quiz lovers of all ages.</p>
+          </details>
+          <details class="group rounded-xl border border-indigo-400/15 bg-slate-950/60 px-5 py-4 transition hover:border-indigo-400/35">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-white text-sm sm:text-base">
+              <span>Can I jump straight to any trivia topic from the hub?</span>
+              <span class="shrink-0 text-indigo-300 transition-transform duration-200 group-open:rotate-45 text-lg leading-none">+</span>
+            </summary>
+            <p class="mt-3 text-sm leading-relaxed text-slate-300">Yes. Every card in the Trivia hub links directly to its full standalone article page.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
     <!-- Footer -->
     <footer class="border-t border-indigo-400/10 bg-[#040611]/75 backdrop-blur-md py-7 mt-12">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-4 text-xs text-slate-400">
@@ -163,6 +205,6 @@
     </div>
   </div>
 <script>window.ERASHIFT_PAGE = "trivia";</script>
-<script src="assets/app.js?v=20261225e"></script>
+<script src="assets/app.js?v=20261225h"></script>
 </body>
 </html>

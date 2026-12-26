@@ -49,14 +49,18 @@
   ]
 }
   </script>
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="assets/styles.css?v=20261225a" />
   <meta name="google-adsense-account" content="ca-pub-9818992528606894" />
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9818992528606894" crossorigin="anonymous"></script>
   <link rel="alternate" type="application/rss+xml" title="EraShift RSS Feed" href="https://www.erashift.surf/rss.xml" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What topics are included in the Forex section?", "acceptedAnswer": {"@type": "Answer", "text": "The Forex hub examines major historical currency shifts and monetary policy milestones, from the 1944 Bretton Woods system and 1971 Nixon Shock to the Euro launch, India's 1991 reforms, and modern central bank rate cycles."}}, {"@type": "Question", "name": "Why study historical currency crises and central bank decisions?", "acceptedAnswer": {"@type": "Answer", "text": "Understanding past events like the Plaza Accord, Asian Financial Crisis, and Bank of Japan rate shifts helps readers see how interest rates, inflation, and trade balances move exchange rates."}}, {"@type": "Question", "name": "Does EraShift give live forex trading signals or investment tips?", "acceptedAnswer": {"@type": "Answer", "text": "No. EraShift provides educational macroeconomic analysis and market context rather than buy/sell trading signals or financial advice."}}, {"@type": "Question", "name": "Which major currencies are discussed most often?", "acceptedAnswer": {"@type": "Answer", "text": "Articles cover the US Dollar (USD), Euro (EUR), British Pound (GBP), Japanese Yen (JPY), Swiss Franc (CHF), Chinese Yuan (CNY), and Indian Rupee (INR)."}}]}</script>
 </head>
 <body class="antialiased selection:bg-violet-500/30 selection:text-amber-200">
 <!-- Interactive Cosmos Background Canvas -->
@@ -116,6 +120,44 @@
     <!-- Dynamic Page Content -->
     <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10"></main>
 
+
+    <!-- Hub FAQ Section (SEO & User Help) -->
+    <section id="hub-faq" aria-labelledby="hub-faq-heading" class="max-w-7xl w-full mx-auto px-4 sm:px-6 pb-10">
+      <div class="rounded-2xl border border-indigo-400/20 bg-slate-900/55 backdrop-blur-md p-6 sm:p-8 shadow-xl">
+        <h2 id="hub-faq-heading" class="font-display text-xl sm:text-2xl font-bold text-white mb-5">Forex &amp; Global Currencies FAQs</h2>
+        <div class="space-y-3">
+          <details open class="group rounded-xl border border-indigo-400/15 bg-slate-950/60 px-5 py-4 transition hover:border-indigo-400/35">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-white text-sm sm:text-base">
+              <span>What topics are included in the Forex section?</span>
+              <span class="shrink-0 text-indigo-300 transition-transform duration-200 group-open:rotate-45 text-lg leading-none">+</span>
+            </summary>
+            <p class="mt-3 text-sm leading-relaxed text-slate-300">The Forex hub examines major historical currency shifts and monetary policy milestones, from the 1944 Bretton Woods system and 1971 Nixon Shock to the Euro launch, India&#x27;s 1991 reforms, and modern central bank rate cycles.</p>
+          </details>
+          <details class="group rounded-xl border border-indigo-400/15 bg-slate-950/60 px-5 py-4 transition hover:border-indigo-400/35">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-white text-sm sm:text-base">
+              <span>Why study historical currency crises and central bank decisions?</span>
+              <span class="shrink-0 text-indigo-300 transition-transform duration-200 group-open:rotate-45 text-lg leading-none">+</span>
+            </summary>
+            <p class="mt-3 text-sm leading-relaxed text-slate-300">Understanding past events like the Plaza Accord, Asian Financial Crisis, and Bank of Japan rate shifts helps readers see how interest rates, inflation, and trade balances move exchange rates.</p>
+          </details>
+          <details class="group rounded-xl border border-indigo-400/15 bg-slate-950/60 px-5 py-4 transition hover:border-indigo-400/35">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-white text-sm sm:text-base">
+              <span>Does EraShift give live forex trading signals or investment tips?</span>
+              <span class="shrink-0 text-indigo-300 transition-transform duration-200 group-open:rotate-45 text-lg leading-none">+</span>
+            </summary>
+            <p class="mt-3 text-sm leading-relaxed text-slate-300">No. EraShift provides educational macroeconomic analysis and market context rather than buy/sell trading signals or financial advice.</p>
+          </details>
+          <details class="group rounded-xl border border-indigo-400/15 bg-slate-950/60 px-5 py-4 transition hover:border-indigo-400/35">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-white text-sm sm:text-base">
+              <span>Which major currencies are discussed most often?</span>
+              <span class="shrink-0 text-indigo-300 transition-transform duration-200 group-open:rotate-45 text-lg leading-none">+</span>
+            </summary>
+            <p class="mt-3 text-sm leading-relaxed text-slate-300">Articles cover the US Dollar (USD), Euro (EUR), British Pound (GBP), Japanese Yen (JPY), Swiss Franc (CHF), Chinese Yuan (CNY), and Indian Rupee (INR).</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
     <!-- Footer -->
     <footer class="border-t border-indigo-400/10 bg-[#040611]/75 backdrop-blur-md py-7 mt-12">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-4 text-xs text-slate-400">
@@ -163,6 +205,6 @@
     </div>
   </div>
 <script>window.ERASHIFT_PAGE = "forex";</script>
-<script src="assets/app.js?v=20261225e"></script>
+<script src="assets/app.js?v=20261225h"></script>
 </body>
 </html>
