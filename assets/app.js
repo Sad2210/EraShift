@@ -2724,9 +2724,9 @@ function renderHome() {
           <button id="hero-game-btn" class="px-6 py-3 rounded-full bg-slate-900/80 hover:bg-slate-800/90 border border-amber-400/35 text-amber-200 font-semibold text-sm transition-all">
             🚀 ${t.playBtn}
           </button>
-          <button data-portal="crypto" class="px-6 py-3 rounded-full bg-gradient-to-r from-amber-500/20 to-cyan-500/20 hover:from-amber-500/30 hover:to-cyan-500/30 border border-cyan-400/40 text-cyan-200 font-semibold text-sm transition-all">
-            🪙 $ERA Airdrop &amp; Refer
-          </button>
+          <a href="https://virasatvoice.in" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-6 py-3 rounded-full bg-gradient-to-r from-amber-500/20 to-rose-500/20 hover:from-amber-500/30 hover:to-rose-500/30 border border-amber-400/45 text-amber-100 font-semibold text-sm transition-all">
+            🎙️ Virasat Voice
+          </a>
         </div>
         ${state.referredBy ? `
           <div class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-emerald-950/75 border border-emerald-400/40 text-xs sm:text-sm text-emerald-200 font-semibold">
